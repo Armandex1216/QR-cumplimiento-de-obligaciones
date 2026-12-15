@@ -1,0 +1,20 @@
+{
+  "name": "qr-cumplimiento-ds024",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Cumplimiento DS 024-2016-EM (Art. 38 y 44) con códigos QR, offline-first",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/campo",
+    "build": "npm run build -w apps/campo",
+    "test": "npm run test -w packages/core",
+    "seed:matriz": "tsx scripts/csv-a-seed.ts",
+    "hash-pin": "node scripts/hash-pin.mjs"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}

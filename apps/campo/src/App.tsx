@@ -1,0 +1,396 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ACTIVIDADES, type Actividad, type CodigoQR, type GrupoObligacion, type RolApp } from '@ds024/core';
+import { db, leerKV, leerPaquete, type Paquete, type RegistroLocal, type Sesion } from './db';
+import { identificar, ErrorIdentidad } from './identidad';
+import { actualizarPaquete, sincronizar } from './sync';
+import { SYNC_TAG } from './config';
+import { Barra } from './componentes/Barra';
+import { Escaner } from './componentes/Escaner';
+import { Checklist, prepararChecklist, type ContextoLlenado } from './pantallas/Checklist';
+import { Reporte } from './pantallas/Reporte';
+import { Aviso, Boton, Etiqueta, Pantalla } from './ui';
+
+type Paso =
+  | { p: 'inicio' }
+  | { p: 'preparar' }
+  | { p: 'escanear'; destino: 'checklist' | 'reporte' }
+  | { p: 'rol'; qr: CodigoQR; destino: 'checklist' | 'reporte' }
+  | { p: 'pin'; qr: CodigoQR; rol: RolApp; destino: 'checklist' | 'reporte' }
+  | { p: 'actividades'; base: Omit<ContextoLlenado, 'actividades'> }
+  | { p: 'checklist'; ctx: ContextoLlenado; grupos: GrupoObligacion[] }
+  | { p: 'reporte'; ctx: ContextoLlenado }
+  | { p: 'guardado'; texto: string }
+  | { p: 'historial' };
+
+async function pedirSync() {
+  try {
+    const reg = await navigator.serviceWorker?.ready;
+    // Background Sync donde exista (Chrome/Android); si no, el evento "online" y el temporizador
+    await (reg as ServiceWorkerRegistration & { sync?: { register(tag: string): Promise<void> } })?.sync?.register(SYNC_TAG);
+  } catch {
+    /* sin soporte */
+  }
+  if (navigator.onLine) void sincronizar();
+}
+
+export function App() {
+  const [paso, setPaso] = useState<Paso>({ p: 'inicio' });
+  const [paquete, setPaquete] = useState<Paquete | undefined>();
+  const [cargando, setCargando] = useState(true);
+  const [version, setVersion] = useState(0); // refresca la barra de estado
+  const refrescar = () => setVersion((v) => v + 1);
+
+  useEffect(() => {
+    leerPaquete().then((p) => {
+      setPaquete(p);
+      setCargando(false);
+    });
+    const alVolverRed = async () => {
+      await sincronizar().catch(() => undefined);
+      const p = await actualizarPaquete().catch(() => undefined);
+      if (p) setPaquete(p);
+      refrescar();
+    };
+    window.addEventListener('online', alVolverRed);
+    if (navigator.onLine) void alVolverRed();
+    const t = setInterval(async () => {
+      if (!navigator.onLine) return;
+      const n = await db.registros.where('estado').anyOf('pendiente', 'error').count();
+      if (n > 0) {
+        await sincronizar().catch(() => undefined);
+        refrescar();
+      }
+    }, 30_000);
+    return () => {
+      window.removeEventListener('online', alVolverRed);
+      clearInterval(t);
+    };
+  }, []);
+
+  const volverInicio = () => {
+    setPaso({ p: 'inicio' });
+    refrescar();
+  };
+
+  if (cargando) return null;
+
+  let contenido;
+  switch (paso.p) {
+    case 'inicio':
+      contenido = <Inicio paquete={paquete} ir={setPaso} />;
+      break;
+    case 'preparar':
+      contenido = (
+        <Preparar
+          onListo={async () => {
+            setPaquete(await leerPaquete());
+            volverInicio();
+          }}
+          onVolver={volverInicio}
+        />
+      );
+      break;
+    case 'escanear':
+      contenido = <PasoEscanear paquete={paquete!} destino={paso.destino} ir={setPaso} onVolver={volverInicio} />;
+      break;
+    case 'rol':
+      contenido = <PasoRol paquete={paquete!} paso={paso} ir={setPaso} onVolver={volverInicio} />;
+      break;
+    case 'pin':
+      contenido = <PasoPin paquete={paquete!} paso={paso} ir={setPaso} onVolver={volverInicio} />;
+      break;
+    case 'actividades':
+      contenido = <PasoActividades base={paso.base} ir={setPaso} onVolver={volverInicio} />;
+      break;
+    case 'checklist':
+      contenido = (
+        <Checklist
+          ctx={paso.ctx}
+          grupos={paso.grupos}
+          onVolver={volverInicio}
+          onGuardado={() => {
+            setPaso({ p: 'guardado', texto: 'Checklist guardado en el celular. Se enviará solo cuando haya conexión.' });
+            void pedirSync().then(refrescar);
+          }}
+        />
+      );
+      break;
+    case 'reporte':
+      contenido = (
+        <Reporte
+          ctx={paso.ctx}
+          onVolver={volverInicio}
+          onGuardado={() => {
+            setPaso({ p: 'guardado', texto: 'Reporte guardado. Se enviará a tu supervisor cuando haya conexión.' });
+            void pedirSync().then(refrescar);
+          }}
+        />
+      );
+      break;
+    case 'guardado':
+      contenido = (
+        <Pantalla titulo="Guardado">
+          <Aviso tipo="ok">{paso.texto}</Aviso>
+          <p className="mb-4 font-semibold">Estado: Pendiente de envío.</p>
+          <Boton onClick={volverInicio}>Volver al inicio</Boton>
+        </Pantalla>
+      );
+      break;
+    case 'historial':
+      contenido = <Historial onVolver={volverInicio} onSync={refrescar} version={version} />;
+      break;
+  }
+
+  return (
+    <>
+      <Barra version={version} />
+      {contenido}
+    </>
+  );
+}
+
+function Inicio({ paquete, ir }: { paquete?: Paquete; ir: (p: Paso) => void }) {
+  if (!paquete) {
+    return (
+      <Pantalla titulo="Cumplimiento DS 024">
+        <Aviso>
+          Antes de usar la app sin internet, este celular necesita descargar la matriz y el padrón. Ingresa una vez con tu DNI y PIN
+          teniendo conexión.
+        </Aviso>
+        <Boton onClick={() => ir({ p: 'preparar' })}>Preparar este celular</Boton>
+      </Pantalla>
+    );
+  }
+  return (
+    <Pantalla titulo="Cumplimiento DS 024">
+      <p className="mb-4 text-base font-semibold text-neutral-700">
+        Art. 38 (Supervisores) y Art. 44 (Trabajadores) · DS 024-2016-EM · Matriz v{paquete.matriz_version}
+      </p>
+      <div className="grid gap-4">
+        <Boton className="min-h-24 text-2xl" onClick={() => ir({ p: 'escanear', destino: 'checklist' })}>
+          📷 Escanear QR
+        </Boton>
+        <Boton variante="peligro" className="min-h-20 text-xl" onClick={() => ir({ p: 'escanear', destino: 'reporte' })}>
+          ⚠ Reportar ahora
+        </Boton>
+        <Boton variante="secundario" onClick={() => ir({ p: 'historial' })}>
+          Mis registros en este celular
+        </Boton>
+        <Boton variante="neutro" onClick={() => ir({ p: 'preparar' })}>
+          Agregar otra persona a este celular
+        </Boton>
+      </div>
+      {paquete.items.length === 0 && <Aviso tipo="alerta">La matriz descargada no tiene ítems todavía.</Aviso>}
+    </Pantalla>
+  );
+}
+
+function Preparar({ onListo, onVolver }: { onListo: () => void; onVolver: () => void }) {
+  const [dni, setDni] = useState('');
+  const [pin, setPin] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+
+  useEffect(() => {
+    leerKV<string>('ultimo_dni').then((d) => d && setDni(d));
+  }, []);
+
+  const entrar = async () => {
+    setOcupado(true);
+    setError(null);
+    try {
+      await identificar(dni, pin);
+      const p = await leerPaquete();
+      if (!p) await actualizarPaquete(true);
+      onListo();
+    } catch (e) {
+      setError(e instanceof ErrorIdentidad ? e.message : 'No se pudo descargar la información. Revisa la conexión.');
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  return (
+    <Pantalla titulo="Ingresar en este celular" volver={onVolver}>
+      <CamposIdentidad dni={dni} pin={pin} setDni={setDni} setPin={setPin} />
+      {error && <Aviso tipo="error">{error}</Aviso>}
+      <Boton className="mt-4" onClick={entrar} disabled={ocupado || pin.length !== 4 || !dni}>
+        {ocupado ? 'Validando…' : 'Ingresar y descargar'}
+      </Boton>
+    </Pantalla>
+  );
+}
+
+function CamposIdentidad({ dni, pin, setDni, setPin }: { dni: string; pin: string; setDni: (s: string) => void; setPin: (s: string) => void }) {
+  return (
+    <>
+      <Etiqueta>DNI o código de trabajador</Etiqueta>
+      <input value={dni} onChange={(e) => setDni(e.target.value.toUpperCase())} autoComplete="username" />
+      <Etiqueta>PIN (4 dígitos)</Etiqueta>
+      <input
+        type="password"
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={4}
+        value={pin}
+        onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+        className="tracking-[0.6em] text-2xl"
+      />
+    </>
+  );
+}
+
+function PasoEscanear({ paquete, destino, ir, onVolver }: { paquete: Paquete; destino: 'checklist' | 'reporte'; ir: (p: Paso) => void; onVolver: () => void }) {
+  const [error, setError] = useState<string | null>(null);
+  const alLeer = useCallback(
+    (qr: CodigoQR) => {
+      const area = paquete.areas.find((a) => a.codigo === qr.area);
+      if (!area) return setError(`El área ${qr.area} no está activa en la matriz descargada.`);
+      if (qr.zona && !paquete.zonas.some((z) => z.area_id === area.id && z.codigo === qr.zona))
+        return setError(`La sub-zona ${qr.zona} no existe en ${area.nombre}.`);
+      ir({ p: 'rol', qr, destino });
+    },
+    [paquete, destino, ir],
+  );
+  return (
+    <Pantalla titulo={destino === 'reporte' ? 'Escanea el QR del lugar' : 'Escanear QR'} volver={onVolver}>
+      <Escaner onCodigo={alLeer} />
+      {error && <Aviso tipo="error">{error}</Aviso>}
+    </Pantalla>
+  );
+}
+
+function PasoRol({ paquete, paso, ir, onVolver }: { paquete: Paquete; paso: Extract<Paso, { p: 'rol' }>; ir: (p: Paso) => void; onVolver: () => void }) {
+  const area = paquete.areas.find((a) => a.codigo === paso.qr.area)!;
+  const zona = paso.qr.zona ? paquete.zonas.find((z) => z.area_id === area.id && z.codigo === paso.qr.zona) : null;
+  const elegir = (rol: RolApp) => ir({ p: 'pin', qr: paso.qr, rol, destino: paso.destino });
+  return (
+    <Pantalla titulo={area.nombre} volver={onVolver}>
+      {zona && <p className="-mt-2 mb-3 text-xl font-bold">Sub-zona: {zona.nombre}</p>}
+      <p className="mb-3 text-lg font-semibold">¿Cuál es tu rol?</p>
+      <div className="grid gap-3">
+        <Boton className="min-h-20 text-xl" onClick={() => elegir('supervisor')}>
+          Supervisor / Líder de área
+        </Boton>
+        <Boton className="min-h-20 text-xl" onClick={() => elegir('colaborador')}>
+          Colaborador
+        </Boton>
+        {paso.destino === 'checklist' && (
+          <Boton variante="secundario" onClick={() => elegir('auditor')}>
+            Auditor de Seguridad
+          </Boton>
+        )}
+      </div>
+    </Pantalla>
+  );
+}
+
+function PasoPin({ paquete, paso, ir, onVolver }: { paquete: Paquete; paso: Extract<Paso, { p: 'pin' }>; ir: (p: Paso) => void; onVolver: () => void }) {
+  const [dni, setDni] = useState('');
+  const [pin, setPin] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  useEffect(() => {
+    leerKV<string>('ultimo_dni').then((d) => d && setDni(d));
+  }, []);
+
+  const continuar = async () => {
+    setOcupado(true);
+    setError(null);
+    try {
+      const ses: Sesion = await identificar(dni, pin);
+      if (paso.rol === 'auditor' && !ses.es_auditor) throw new ErrorIdentidad('No estás habilitado como Auditor de Seguridad.');
+      if (paso.rol !== 'auditor' && paso.destino === 'checklist' && ses.rol !== paso.rol)
+        throw new ErrorIdentidad(`En el padrón figuras como ${ses.rol === 'supervisor' ? 'Supervisor' : 'Colaborador'}. Elige ese rol.`);
+      const p = (await leerPaquete()) ?? paquete;
+      const area = p.areas.find((a) => a.codigo === paso.qr.area)!;
+      const zona = paso.qr.zona ? (p.zonas.find((z) => z.area_id === area.id && z.codigo === paso.qr.zona) ?? null) : null;
+      const base = { paquete: p, sesion: ses, area, zona, rol: paso.rol };
+      if (paso.destino === 'reporte') return ir({ p: 'reporte', ctx: { ...base, actividades: [] } });
+      if (paso.rol === 'auditor') throw new ErrorIdentidad('El modo auditoría se habilita en la Fase 2.');
+      ir({ p: 'actividades', base });
+    } catch (e) {
+      setError(e instanceof ErrorIdentidad ? e.message : (e as Error).message);
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  return (
+    <Pantalla titulo="Identifícate" volver={onVolver}>
+      <CamposIdentidad dni={dni} pin={pin} setDni={setDni} setPin={setPin} />
+      {error && <Aviso tipo="error">{error}</Aviso>}
+      <Boton className="mt-4" onClick={continuar} disabled={ocupado || pin.length !== 4 || !dni}>
+        {ocupado ? 'Validando…' : 'Continuar'}
+      </Boton>
+    </Pantalla>
+  );
+}
+
+function PasoActividades({ base, ir, onVolver }: { base: Omit<ContextoLlenado, 'actividades'>; ir: (p: Paso) => void; onVolver: () => void }) {
+  const [sel, setSel] = useState<Actividad[]>([]);
+  const seguir = async () => {
+    const ctx = { ...base, actividades: sel };
+    ir({ p: 'checklist', ctx, grupos: await prepararChecklist(ctx) });
+  };
+  return (
+    <Pantalla titulo="¿Qué harás hoy?" volver={onVolver}>
+      <p className="mb-3 font-semibold">Marca todo lo que aplique. Si solo trabajas en oficina, continúa sin marcar.</p>
+      <div className="grid gap-3">
+        {ACTIVIDADES.map((a) => {
+          const activo = sel.includes(a.id);
+          return (
+            <button
+              key={a.id}
+              onClick={() => setSel(activo ? sel.filter((x) => x !== a.id) : [...sel, a.id])}
+              className={`min-h-16 rounded-xl border-[3px] border-neutral-900 px-4 text-left text-xl font-bold ${activo ? 'bg-neutral-900 text-white' : 'bg-white'}`}
+            >
+              {activo ? '☑' : '☐'} {a.etiqueta}
+            </button>
+          );
+        })}
+      </div>
+      <Boton className="mt-5" onClick={seguir}>
+        Continuar al checklist
+      </Boton>
+    </Pantalla>
+  );
+}
+
+function Historial({ onVolver, onSync, version }: { onVolver: () => void; onSync: () => void; version: number }) {
+  const [regs, setRegs] = useState<RegistroLocal[]>([]);
+  const [msg, setMsg] = useState<string | null>(null);
+  useEffect(() => {
+    db.registros.orderBy('creado_en').reverse().limit(50).toArray().then(setRegs);
+  }, [version]);
+  const etiqueta = { pendiente: 'Pendiente de envío', enviando: 'Enviando…', enviado: 'Enviado', error: 'Reintentando' };
+  return (
+    <Pantalla titulo="Mis registros" volver={onVolver}>
+      <Boton
+        variante="secundario"
+        onClick={async () => {
+          if (!navigator.onLine) return setMsg('Sin conexión: se enviarán solos cuando vuelva la señal.');
+          const r = await sincronizar();
+          setMsg(r.error ? `Enviados ${r.enviados}. Error: ${r.error}` : `Enviados ${r.enviados}. Pendientes ${r.pendientes}.`);
+          onSync();
+        }}
+      >
+        Enviar ahora
+      </Boton>
+      {msg && <Aviso>{msg}</Aviso>}
+      <ul className="mt-3 grid gap-2">
+        {regs.map((r) => (
+          <li key={r.uuid} className="rounded-xl border-[3px] border-neutral-900 p-3">
+            <p className="font-bold">{r.resumen}</p>
+            <p className="text-sm font-semibold">
+              {new Date(r.creado_en).toLocaleString('es-PE')} ·{' '}
+              <span className={r.estado === 'enviado' ? 'text-[#0a7a2f]' : 'text-[#b36b00]'}>{etiqueta[r.estado]}</span>
+            </p>
+            {r.error && r.estado !== 'enviado' && <p className="text-sm text-[#b00020]">{r.error}</p>}
+          </li>
+        ))}
+        {regs.length === 0 && <p>No hay registros en este celular.</p>}
+      </ul>
+    </Pantalla>
+  );
+}

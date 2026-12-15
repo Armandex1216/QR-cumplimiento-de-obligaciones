@@ -1,0 +1,190 @@
+import { describe, expect, it } from 'vitest';
+import {
+  armarChecklist,
+  clavePeriodica,
+  dHash,
+  distanciaHamming,
+  escribirQR,
+  filasAItems,
+  hashPin,
+  leerMatrizCSV,
+  leerQR,
+  semanaISO,
+  validarAutorizacion,
+  validarRespuesta,
+  verificarPin,
+  exportarMatrizCSV,
+  type Area,
+  type ContextoChecklist,
+  type Item,
+  type Zona,
+} from '../src';
+
+const oficina: Area = { id: 'a1', codigo: 'TI', nombre: 'Tecnología', tipo: 'oficina', oculta_s7_t3: true, gps_requerido: false };
+const taller: Area = { id: 'a2', codigo: 'TALLER-MANT', nombre: 'Taller de Mantenimiento', tipo: 'operativa', oculta_s7_t3: false, gps_requerido: true };
+const soldadura: Zona = { id: 'z1', area_id: 'a2', codigo: 'SOLDADURA', nombre: 'Soldadura' };
+const zonas = [soldadura];
+
+const mk = (p: Partial<Item> & Pick<Item, 'codigo'>): Item => ({
+  area_ref: 'BASE',
+  zona_codigo: null,
+  rol: 'supervisor',
+  obligacion_codigo: 'S1',
+  articulo: '38.2',
+  texto: p.codigo,
+  evidencia_tipo: 'Ninguna',
+  evidencia_detalle: null,
+  frecuencia: 'Diaria',
+  permite_na: false,
+  orden: 0,
+  ...p,
+});
+
+const items: Item[] = [
+  mk({ codigo: 'B-S-01', obligacion_codigo: 'S4', articulo: '38.5', evidencia_tipo: 'Formulario' }),
+  mk({ codigo: 'B-S-02', obligacion_codigo: 'S2', articulo: '38.3', evidencia_tipo: 'Dato', evidencia_detalle: 'N.º de IPERC revisados' }),
+  mk({ codigo: 'B-S-03', obligacion_codigo: 'S1' }), // diaria → semanal en oficina
+  mk({ codigo: 'B-S-04', obligacion_codigo: 'S7', articulo: '38.11' }),
+  mk({ codigo: 'OF-S-01', area_ref: 'OFICINAS', obligacion_codigo: 'S6', articulo: '38.10', frecuencia: 'Mensual', texto: 'Extintor vigente' }),
+  mk({ codigo: 'B-S-05', obligacion_codigo: 'S3', frecuencia: 'Al salir a campo' }),
+  mk({ codigo: 'B-S-06', obligacion_codigo: 'S5', frecuencia: 'Cuando ocurra' }),
+  mk({ codigo: 'B-T-01', rol: 'colaborador', obligacion_codigo: 'T1', articulo: '44.a' }),
+  mk({ codigo: 'TM-S-01', area_ref: 'TALLER-MANT', obligacion_codigo: 'S7' }),
+  mk({ codigo: 'TM-S-02', area_ref: 'TALLER-MANT', zona_codigo: 'SOLDADURA', obligacion_codigo: 'S3', frecuencia: 'Al intervenir' }),
+];
+
+const ctx = (p: Partial<ContextoChecklist> = {}): ContextoChecklist => ({
+  items,
+  area: oficina,
+  zona: null,
+  rol: 'supervisor',
+  actividades: [],
+  hoy: '2026-12-15',
+  diariosHechosHoy: new Set(),
+  periodicosCubiertos: new Set(),
+  capacitacionHoy: false,
+  ...p,
+});
+
+const codigos = (c: ContextoChecklist) => armarChecklist(c).flatMap((g) => g.items.map((i) => i.codigo));
+
+describe('QR', () => {
+  it('lee y escribe el formato DS024', () => {
+    expect(leerQR('DS024|AREA:TALLER-MANT|ZONA:SOLDADURA')).toEqual({ area: 'TALLER-MANT', zona: 'SOLDADURA' });
+    expect(leerQR('DS024|AREA:TI|ZONA:')).toEqual({ area: 'TI', zona: null });
+    expect(leerQR('https://evil.example')).toBeNull();
+    expect(escribirQR('ti')).toBe('DS024|AREA:TI|ZONA:');
+  });
+});
+
+describe('Checklist por capas y frecuencias', () => {
+  it('supervisor de oficina en un día normal: diarios (S2, S4) + mensual del extintor + semanal la primera vez', () => {
+    expect(codigos(ctx())).toEqual(['B-S-03', 'B-S-02', 'B-S-01', 'OF-S-01']);
+  });
+
+  it('oculta S7 en oficinas y no muestra "Cuando ocurra"', () => {
+    const c = codigos(ctx());
+    expect(c).not.toContain('B-S-04');
+    expect(c).not.toContain('B-S-06');
+  });
+
+  it('el mensual del extintor desaparece cuando otro supervisor lo completó en el mes', () => {
+    const cubiertos = new Set([clavePeriodica('OF-S-01', 'Mensual', '2026-12-02'), clavePeriodica('B-S-03', 'Semanal', '2026-12-14')]);
+    expect(codigos(ctx({ periodicosCubiertos: cubiertos }))).toEqual(['B-S-02', 'B-S-01']);
+    // vuelve a aparecer el mes siguiente
+    expect(codigos(ctx({ periodicosCubiertos: cubiertos, hoy: '2027-01-04' }))).toContain('OF-S-01');
+  });
+
+  it('un diario ya llenado hoy por la persona no se repite', () => {
+    expect(codigos(ctx({ diariosHechosHoy: new Set(['B-S-01', 'B-S-02']) }))).not.toContain('B-S-01');
+  });
+
+  it('"Al salir a campo" solo aparece si se eligió Salir a campo', () => {
+    expect(codigos(ctx())).not.toContain('B-S-05');
+    expect(codigos(ctx({ actividades: ['campo'] }))).toContain('B-S-05');
+  });
+
+  it('suma área y sub-zona en áreas operativas, sin ítems de oficina', () => {
+    const c = codigos(ctx({ area: taller, zona: soldadura, actividades: ['caliente'] }));
+    expect(c).toContain('TM-S-01');
+    expect(c).toContain('TM-S-02');
+    expect(c).toContain('B-S-04');
+    expect(c).not.toContain('OF-S-01');
+    expect(codigos(ctx({ area: taller, zona: null, actividades: ['intervenir'] }))).not.toContain('TM-S-02');
+  });
+
+  it('agrupa por obligación en orden', () => {
+    const grupos = armarChecklist(ctx({ area: taller, zona: soldadura, actividades: ['campo', 'intervenir'] }));
+    expect(grupos.map((g) => g.obligacion)).toEqual(['S1', 'S2', 'S3', 'S4', 'S7']);
+  });
+
+  it('semana ISO correcta', () => {
+    expect(semanaISO('2026-12-15')).toBe('2026-W51');
+    expect(semanaISO('2027-01-01')).toBe('2026-W53');
+  });
+});
+
+describe('Validaciones', () => {
+  const vacia = { comentario: '', accion_inmediata: '', dato: '', fotos: 0 };
+  it('un ❌ sin comentario ni foto no se puede guardar', () => {
+    const e = validarRespuesta(items[2], { ...vacia, valor: 'no_cumple' });
+    expect(e).toHaveLength(3);
+    expect(validarRespuesta(items[2], { valor: 'no_cumple', comentario: 'x', accion_inmediata: 'Se detuvo la tarea', dato: '', fotos: 1 })).toEqual([]);
+  });
+  it('Foto y Dato se exigen también con ✅', () => {
+    expect(validarRespuesta(mk({ codigo: 'x', evidencia_tipo: 'Foto' }), { ...vacia, valor: 'cumple' })).toHaveLength(1);
+    expect(validarRespuesta(items[1], { ...vacia, valor: 'cumple' })).toHaveLength(1);
+  });
+  it('N/A solo si el ítem lo permite', () => {
+    expect(validarRespuesta(items[2], { ...vacia, valor: 'na' })).toHaveLength(1);
+  });
+  it('autorización de montacargas vencida → ❌', () => {
+    const aut = [{ trabajador_id: 't1', equipo: 'Montacargas', numero: 'MC-001', vence: '2026-12-01' }];
+    expect(validarAutorizacion('mc-001', 't1', aut, '2026-12-15')).toMatchObject({ ok: false, motivo: 'vencida' });
+    expect(validarAutorizacion('MC-001', 't2', aut, '2026-11-15')).toMatchObject({ ok: false, motivo: 'otra_persona' });
+    expect(validarAutorizacion('MC-999', 't1', aut, '2026-11-15')).toMatchObject({ ok: false, motivo: 'no_existe' });
+    expect(validarAutorizacion('MC-001', 't1', aut, '2026-11-15').ok).toBe(true);
+  });
+});
+
+describe('CSV de la matriz', () => {
+  const csv = [
+    'Código;Área;Rol;Obligación;Art. DS 024;Ítem a verificar;Evidencia;Frecuencia;¿Permite N/A?',
+    'B-S-02;Todas (base);Supervisor;S2 Controlar riesgos/IPERC;38.3;Revisé los IPERC;Dato: N.º de IPERC revisados;Diaria;No',
+    'TM-S-03;Taller de Mantenimiento – Soldadura;Supervisor;S7 Guardas;38.11;"Guardas ""instaladas""";Foto;Al intervenir;Sí',
+    'X-1;Área inventada;Supervisor;S1;38.2;x;—;Diaria;No',
+  ].join('\n');
+
+  it('lee, valida y reporta errores por fila', () => {
+    const { filas, errores } = leerMatrizCSV(csv);
+    expect(errores).toEqual([]);
+    const r = filasAItems(filas, [oficina, taller], zonas);
+    expect(r.items).toHaveLength(2);
+    expect(r.items[0]).toMatchObject({ evidencia_tipo: 'Dato', evidencia_detalle: 'N.º de IPERC revisados', area_ref: 'BASE' });
+    expect(r.items[1]).toMatchObject({ area_ref: 'TALLER-MANT', zona_codigo: 'SOLDADURA', texto: 'Guardas "instaladas"', permite_na: true });
+    expect(r.errores[0].mensaje).toContain('no existe');
+  });
+
+  it('exporta e importa sin perder datos', () => {
+    const { filas } = leerMatrizCSV(csv);
+    const { items: a } = filasAItems(filas, [oficina, taller], zonas);
+    const obs = [{ codigo: 'S2', nombre: 'Controlar riesgos/IPERC' }, { codigo: 'S7', nombre: 'Guardas' }];
+    const vuelta = leerMatrizCSV(exportarMatrizCSV(a, [oficina, taller], zonas, obs));
+    const { items: b } = filasAItems(vuelta.filas, [oficina, taller], zonas);
+    expect(b).toEqual(a);
+  });
+});
+
+describe('Hashes', () => {
+  it('PIN con PBKDF2', async () => {
+    const sal = 'AAAAAAAAAAAAAAAAAAAAAA==';
+    const h = await hashPin('1234', sal, 1000);
+    expect(await verificarPin('1234', h, sal, 1000)).toBe(true);
+    expect(await verificarPin('4321', h, sal, 1000)).toBe(false);
+  });
+  it('dHash detecta fotos similares', () => {
+    const base = Array.from({ length: 72 }, (_, i) => (i * 37) % 255);
+    const parecida = base.map((v, i) => (i === 10 ? v + 1 : v));
+    expect(distanciaHamming(dHash(base), dHash(parecida))).toBeLessThanOrEqual(2);
+  });
+});

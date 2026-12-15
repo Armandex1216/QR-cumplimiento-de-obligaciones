@@ -1,0 +1,27 @@
+import type { CodigoQR } from './tipos';
+
+/**
+ * Formato del QR: DS024|AREA:<código>|ZONA:<código o vacío>
+ * Solo códigos: nunca datos personales ni URLs.
+ */
+export function leerQR(texto: string): CodigoQR | null {
+  const partes = texto.trim().split('|');
+  if (partes[0] !== 'DS024') return null;
+  let area: string | null = null;
+  let zona: string | null = null;
+  for (const p of partes.slice(1)) {
+    const i = p.indexOf(':');
+    if (i < 0) continue;
+    const clave = p.slice(0, i).trim().toUpperCase();
+    const valor = p.slice(i + 1).trim().toUpperCase();
+    if (clave === 'AREA') area = valor || null;
+    if (clave === 'ZONA') zona = valor || null;
+  }
+  if (!area || !/^[A-Z0-9-]+$/.test(area)) return null;
+  if (zona && !/^[A-Z0-9-]+$/.test(zona)) return null;
+  return { area, zona };
+}
+
+export function escribirQR(area: string, zona?: string | null): string {
+  return `DS024|AREA:${area.toUpperCase()}|ZONA:${(zona ?? '').toUpperCase()}`;
+}
