@@ -152,7 +152,7 @@ export function App() {
 function Inicio({ paquete, ir }: { paquete?: Paquete; ir: (p: Paso) => void }) {
   if (!paquete) {
     return (
-      <Pantalla titulo="Cumplimiento DS 024">
+      <Pantalla titulo="Cumplimiento DS 024" sub="Art. 38 Supervisores · Art. 44 Trabajadores">
         <Aviso>
           Antes de usar la app sin internet, este celular necesita descargar la matriz y el padrón. Ingresa una vez con tu DNI y PIN
           teniendo conexión.
@@ -162,10 +162,7 @@ function Inicio({ paquete, ir }: { paquete?: Paquete; ir: (p: Paso) => void }) {
     );
   }
   return (
-    <Pantalla titulo="Cumplimiento DS 024">
-      <p className="mb-4 text-base font-semibold text-neutral-700">
-        Art. 38 (Supervisores) y Art. 44 (Trabajadores) · DS 024-2016-EM · Matriz v{paquete.matriz_version}
-      </p>
+    <Pantalla titulo="Cumplimiento DS 024" sub={`Art. 38 Supervisores · Art. 44 Trabajadores · Matriz v${paquete.matriz_version}`}>
       <div className="grid gap-4">
         <Boton className="min-h-24 text-2xl" onClick={() => ir({ p: 'escanear', destino: 'checklist' })}>
           📷 Escanear QR
@@ -181,6 +178,9 @@ function Inicio({ paquete, ir }: { paquete?: Paquete; ir: (p: Paso) => void }) {
         </Boton>
       </div>
       {paquete.items.length === 0 && <Aviso tipo="alerta">La matriz descargada no tiene ítems todavía.</Aviso>}
+      <a href="monitoreo.html" className="mt-6 block text-center text-base font-bold text-oro3 underline">
+        Monitoreo (Seguridad Industrial)
+      </a>
     </Pantalla>
   );
 }
@@ -266,7 +266,7 @@ function PasoRol({ paquete, paso, ir, onVolver }: { paquete: Paquete; paso: Extr
   const elegir = (rol: RolApp) => ir({ p: 'pin', qr: paso.qr, rol, destino: paso.destino });
   return (
     <Pantalla titulo={area.nombre} volver={onVolver}>
-      {zona && <p className="-mt-2 mb-3 text-xl font-bold">Sub-zona: {zona.nombre}</p>}
+      {zona && <p className="mb-3 text-xl font-bold">Sub-zona: {zona.nombre}</p>}
       <p className="mb-3 text-lg font-semibold">¿Cuál es tu rol?</p>
       <div className="grid gap-3">
         <Boton className="min-h-20 text-xl" onClick={() => elegir('supervisor')}>
@@ -343,7 +343,7 @@ function PasoActividades({ base, ir, onVolver }: { base: Omit<ContextoLlenado, '
             <button
               key={a.id}
               onClick={() => setSel(activo ? sel.filter((x) => x !== a.id) : [...sel, a.id])}
-              className={`min-h-16 rounded-xl border-[3px] border-neutral-900 px-4 text-left text-xl font-bold ${activo ? 'bg-neutral-900 text-white' : 'bg-white'}`}
+              className={`min-h-16 rounded-xl border-2 px-4 text-left text-xl font-bold ${activo ? 'border-tinta bg-tinta text-white' : 'border-linea bg-papel'}`}
             >
               {activo ? '☑' : '☐'} {a.etiqueta}
             </button>
@@ -380,13 +380,13 @@ function Historial({ onVolver, onSync, version }: { onVolver: () => void; onSync
       {msg && <Aviso>{msg}</Aviso>}
       <ul className="mt-3 grid gap-2">
         {regs.map((r) => (
-          <li key={r.uuid} className="rounded-xl border-[3px] border-neutral-900 p-3">
+          <li key={r.uuid} className="rounded-2xl border border-linea bg-papel p-3 shadow-sm">
             <p className="font-bold">{r.resumen}</p>
             <p className="text-sm font-semibold">
               {new Date(r.creado_en).toLocaleString('es-PE')} ·{' '}
-              <span className={r.estado === 'enviado' ? 'text-[#0a7a2f]' : 'text-[#b36b00]'}>{etiqueta[r.estado]}</span>
+              <span className={r.estado === 'enviado' ? 'text-ok' : 'text-oro3'}>{etiqueta[r.estado]}</span>
             </p>
-            {r.error && r.estado !== 'enviado' && <p className="text-sm text-[#b00020]">{r.error}</p>}
+            {r.error && r.estado !== 'enviado' && <p className="text-sm text-mal">{r.error}</p>}
           </li>
         ))}
         {regs.length === 0 && <p>No hay registros en este celular.</p>}

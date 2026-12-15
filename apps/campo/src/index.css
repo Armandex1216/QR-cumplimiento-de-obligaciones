@@ -1,16 +1,48 @@
 @import 'tailwindcss';
 
-/* Alto contraste para exteriores, botones grandes para uso con guantes */
+/* Estilo del Portal de Seguridad Industrial · U.M. Pallancata – Selene
+   (crema, dorado y negro; Montserrat y Oswald). Botones grandes para uso con guantes. */
+
+@font-face { font-family: Montserrat; font-weight: 400; font-display: swap; src: url(/fuentes/montserrat-latin-ext-400-normal.woff2) format('woff2'); }
+@font-face { font-family: Montserrat; font-weight: 500; font-display: swap; src: url(/fuentes/montserrat-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Montserrat; font-weight: 600; font-display: swap; src: url(/fuentes/montserrat-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Montserrat; font-weight: 700; font-display: swap; src: url(/fuentes/montserrat-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: Montserrat; font-weight: 800; font-display: swap; src: url(/fuentes/montserrat-latin-800-normal.woff2) format('woff2'); }
+@font-face { font-family: Montserrat; font-weight: 900; font-display: swap; src: url(/fuentes/montserrat-latin-900-normal.woff2) format('woff2'); }
+@font-face { font-family: Oswald; font-weight: 600; font-display: swap; src: url(/fuentes/oswald-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Oswald; font-weight: 700; font-display: swap; src: url(/fuentes/oswald-latin-700-normal.woff2) format('woff2'); }
+
+@theme {
+  --font-sans: Montserrat, system-ui, sans-serif;
+  --font-osw: Oswald, Montserrat, sans-serif;
+  --color-tinta: #1a1917;
+  --color-tinta2: #2a2824;
+  --color-mut: #6f6c65;
+  --color-linea: #d9cdb0;
+  --color-crema: #f7f2e8;
+  --color-arena: #f4efe3;
+  --color-papel: #fffdf7;
+  --color-oro: #c39531;
+  --color-oro2: #e8c97f;
+  --color-oro3: #9a7422;
+  --color-oro-suave: #fbf3df;
+  --color-ok: #2f8a57;
+  --color-ok-suave: #e5f4ea;
+  --color-mal: #b02a2a;
+  --color-mal-suave: #fbe9e7;
+}
+
+@layer base {
 :root {
   color-scheme: light;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
   margin: 0;
-  background: #ffffff;
-  color: #0a0a0a;
+  background: var(--color-crema);
+  color: var(--color-tinta);
+  font-family: Montserrat, system-ui, sans-serif;
   font-size: 18px;
   overscroll-behavior-y: contain;
 }
@@ -25,17 +57,25 @@ textarea {
 input,
 select,
 textarea {
-  border: 2px solid #0a0a0a;
-  border-radius: 10px;
-  padding: 12px 14px;
+  border: 2px solid var(--color-linea);
+  border-radius: 12px;
+  padding: 13px 14px;
   width: 100%;
   background: #fff;
-  color: #0a0a0a;
+  color: var(--color-tinta);
 }
 
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 4px solid #f5b400;
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--color-oro);
+  box-shadow: 0 0 0 4px rgba(195, 149, 49, 0.2);
+}
+
+.titulo-osw {
+  font-family: Oswald, Montserrat, sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
 }

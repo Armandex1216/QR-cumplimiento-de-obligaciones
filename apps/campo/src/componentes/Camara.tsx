@@ -39,7 +39,7 @@ export function Camara({ conGps, onFoto, onCerrar }: { conGps: boolean; onFoto: 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-black">
       {error ? (
-        <p className="m-4 rounded-xl bg-white p-4 font-bold text-[#b00020]">{error}</p>
+        <p className="m-4 rounded-xl bg-papel p-4 font-bold text-mal">{error}</p>
       ) : (
         <video ref={video} playsInline muted onLoadedData={() => setLista(true)} className="min-h-0 flex-1 object-contain" />
       )}

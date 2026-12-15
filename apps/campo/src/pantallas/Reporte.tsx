@@ -73,14 +73,14 @@ export function Reporte({ ctx, onGuardado, onVolver }: { ctx: ContextoLlenado; o
         Ubicación: {ctx.area.nombre}
         {ctx.zona ? ` · ${ctx.zona.nombre}` : ''} (del QR)
       </p>
-      <p className="text-sm font-semibold text-neutral-700">Art. 44.e · DS 024-2016-EM</p>
+      <p className="text-sm font-semibold text-mut">Art. 44.e · DS 024-2016-EM</p>
       <Etiqueta>Tipo</Etiqueta>
       <div className="grid gap-2">
         {TIPOS.map((t) => (
           <button
             key={t.id}
             onClick={() => setTipo(t.id)}
-            className={`min-h-14 rounded-xl border-[3px] border-neutral-900 text-lg font-bold ${tipo === t.id ? 'bg-neutral-900 text-white' : 'bg-white'}`}
+            className={`min-h-14 rounded-xl border-[3px] border-linea text-lg font-bold ${tipo === t.id ? 'bg-tinta text-white' : 'bg-papel'}`}
           >
             {t.etiqueta}
           </button>
@@ -89,7 +89,7 @@ export function Reporte({ ctx, onGuardado, onVolver }: { ctx: ContextoLlenado; o
       <Etiqueta>Descripción corta</Etiqueta>
       <textarea rows={3} maxLength={280} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
       <div className="mt-3">
-        {foto && <img src={foto.url} alt="Evidencia" className="mb-2 h-40 rounded-lg border-2 border-neutral-900 object-cover" />}
+        {foto && <img src={foto.url} alt="Evidencia" className="mb-2 h-40 rounded-lg border-2 border-linea object-cover" />}
         <Boton variante="secundario" onClick={() => setCamara(true)}>
           📷 {foto ? 'Cambiar foto' : 'Tomar foto (obligatoria)'}
         </Boton>

@@ -35,8 +35,8 @@ export function Escaner({ onCodigo }: { onCodigo: (c: CodigoQR) => void }) {
 
   return (
     <div>
-      <div id="lector-qr" className="overflow-hidden rounded-xl border-[3px] border-neutral-900 bg-black" />
-      {error && <p className="mt-3 rounded-xl border-[3px] border-[#b00020] bg-red-50 p-3 font-bold text-[#7a0016]">{error}</p>}
+      <div id="lector-qr" className="overflow-hidden rounded-xl border-[3px] border-linea bg-black" />
+      {error && <p className="mt-3 rounded-xl border-[3px] border-mal bg-mal-suave p-3 font-bold text-mal">{error}</p>}
     </div>
   );
 }

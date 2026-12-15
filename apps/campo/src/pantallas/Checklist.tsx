@@ -261,15 +261,15 @@ export function Checklist({
 
   return (
     <Pantalla titulo={`${ctx.area.nombre}${ctx.zona ? ` · ${ctx.zona.nombre}` : ''}`} volver={onVolver}>
-      <div className="sticky top-[76px] z-30 -mx-4 mb-3 border-b-2 border-neutral-900 bg-white px-4 py-2">
+      <div className="sticky top-[68px] z-30 -mx-4 mb-3 border-b border-linea bg-crema/95 px-4 py-2 backdrop-blur">
         <div className="flex justify-between text-base font-bold">
           <span>
             {completos} de {items.length} ítems
           </span>
           <span>{ctx.rol === 'supervisor' ? 'Supervisor' : 'Colaborador'}</span>
         </div>
-        <div className="mt-1 h-3 overflow-hidden rounded-full bg-neutral-200">
-          <div className="h-full bg-[#0a7a2f] transition-all" style={{ width: `${items.length ? (completos / items.length) * 100 : 0}%` }} />
+        <div className="mt-1 h-3 overflow-hidden rounded-full bg-[#eee6d6]">
+          <div className="h-full bg-ok transition-all" style={{ width: `${items.length ? (completos / items.length) * 100 : 0}%` }} />
         </div>
       </div>
 
@@ -279,8 +279,8 @@ export function Checklist({
         const ob = nombreOblig(g.obligacion);
         return (
           <section key={g.obligacion} className="mb-5">
-            <h2 className="mb-2 rounded-lg bg-[#0b3d91] px-3 py-2 text-lg font-extrabold text-white">
-              {g.obligacion} · {ob?.nombre ?? ''}
+            <h2 className="mb-2 flex items-baseline gap-2 rounded-xl bg-tinta px-3 py-2 text-lg font-extrabold text-white">
+              <span className="titulo-osw text-oro2">{g.obligacion}</span> {ob?.nombre ?? ''}
             </h2>
             {g.items.map((it) => {
               const e = estado[it.codigo];
@@ -288,9 +288,9 @@ export function Checklist({
               const especial = tipoEspecial(it);
               const marcarRojo = intentoGuardar && errs.length > 0;
               return (
-                <article key={it.codigo} className={`mb-3 rounded-xl border-[3px] p-3 ${marcarRojo ? 'border-[#b00020]' : 'border-neutral-900'}`}>
+                <article key={it.codigo} className={`mb-3 rounded-2xl border-2 bg-papel p-3 shadow-[0_8px_20px_-14px_rgba(26,25,23,.45)] ${marcarRojo ? 'border-mal' : 'border-linea'}`}>
                   <p className="text-lg font-bold leading-snug">{it.texto}</p>
-                  <p className="mt-1 text-sm font-semibold text-neutral-700">
+                  <p className="mt-1 text-sm font-semibold text-mut">
                     Art. {it.articulo} · DS 024-2016-EM · {it.codigo}
                     {it.evidencia_tipo !== 'Ninguna' && it.evidencia_tipo !== 'Formulario' && (
                       <> · Evidencia: {it.evidencia_tipo}{it.evidencia_detalle ? ` (${it.evidencia_detalle})` : ''}</>
@@ -315,13 +315,13 @@ export function Checklist({
                     <button
                       disabled={e.auto}
                       onClick={() => actualizar(it.codigo, { valor: 'cumple' })}
-                      className={`min-h-14 rounded-xl border-[3px] border-[#0a7a2f] text-lg font-extrabold ${e.valor === 'cumple' ? 'bg-[#0a7a2f] text-white' : 'bg-white text-[#0a7a2f]'} disabled:opacity-30`}
+                      className={`min-h-14 rounded-xl border-[3px] border-ok text-lg font-extrabold ${e.valor === 'cumple' ? 'bg-ok text-white' : 'bg-papel text-ok'} disabled:opacity-30`}
                     >
                       ✅ Cumple
                     </button>
                     <button
                       onClick={() => actualizar(it.codigo, { valor: 'no_cumple' })}
-                      className={`min-h-14 rounded-xl border-[3px] border-[#b00020] text-lg font-extrabold ${e.valor === 'no_cumple' ? 'bg-[#b00020] text-white' : 'bg-white text-[#b00020]'}`}
+                      className={`min-h-14 rounded-xl border-[3px] border-mal text-lg font-extrabold ${e.valor === 'no_cumple' ? 'bg-mal text-white' : 'bg-papel text-mal'}`}
                     >
                       ❌ No cumple
                     </button>
@@ -329,7 +329,7 @@ export function Checklist({
                       <button
                         disabled={e.auto}
                         onClick={() => actualizar(it.codigo, { valor: 'na' })}
-                        className={`min-h-14 rounded-xl border-[3px] border-neutral-700 text-lg font-extrabold ${e.valor === 'na' ? 'bg-neutral-700 text-white' : 'bg-white text-neutral-800'} disabled:opacity-30`}
+                        className={`min-h-14 rounded-xl border-[3px] border-tinta text-lg font-extrabold ${e.valor === 'na' ? 'bg-tinta text-white' : 'bg-papel text-tinta'} disabled:opacity-30`}
                       >
                         ➖ N/A
                       </button>
@@ -367,9 +367,9 @@ export function Checklist({
                       <Etiqueta>Tema de la charla</Etiqueta>
                       <input value={charla.tema} onChange={(ev) => setCharla({ ...charla, tema: ev.target.value })} />
                       <Etiqueta>Asistentes ({charla.asistentes.length})</Etiqueta>
-                      <div className="max-h-64 overflow-y-auto rounded-xl border-[3px] border-neutral-900">
+                      <div className="max-h-64 overflow-y-auto rounded-xl border-[3px] border-linea">
                         {companeros.map((t) => (
-                          <label key={t.id} className="flex min-h-12 items-center gap-3 border-b border-neutral-300 px-3 text-base font-semibold">
+                          <label key={t.id} className="flex min-h-12 items-center gap-3 border-b border-linea px-3 text-base font-semibold">
                             <input
                               type="checkbox"
                               className="!w-6 h-6"
@@ -412,11 +412,11 @@ export function Checklist({
                       <div className="mb-2 flex flex-wrap gap-2">
                         {e.fotos.map((f) => (
                           <div key={f.id} className="relative">
-                            <img src={f.url} alt="Evidencia" className="h-24 w-24 rounded-lg border-2 border-neutral-900 object-cover" />
+                            <img src={f.url} alt="Evidencia" className="h-24 w-24 rounded-lg border-2 border-linea object-cover" />
                             <button
                               aria-label="Quitar foto"
                               onClick={() => actualizar(it.codigo, { fotos: e.fotos.filter((x) => x.id !== f.id) })}
-                              className="absolute -right-2 -top-2 h-9 w-9 rounded-full border-2 border-white bg-[#b00020] font-bold text-white"
+                              className="absolute -right-2 -top-2 h-9 w-9 rounded-full border-2 border-white bg-mal font-bold text-white"
                             >
                               ✕
                             </button>
@@ -429,7 +429,7 @@ export function Checklist({
                     </div>
                   )}
 
-                  {marcarRojo && <p className="mt-2 font-bold text-[#b00020]">{errs.join(' · ')}</p>}
+                  {marcarRojo && <p className="mt-2 font-bold text-mal">{errs.join(' · ')}</p>}
                 </article>
               );
             })}
@@ -499,7 +499,7 @@ function FormIperc({
             <button
               key={pel}
               onClick={() => setIperc({ ...iperc, peligros: sel ? iperc.peligros.filter((x) => x !== pel) : [...iperc.peligros, pel] })}
-              className={`min-h-12 rounded-full border-[3px] border-neutral-900 px-3 text-base font-bold ${sel ? 'bg-neutral-900 text-white' : 'bg-white'}`}
+              className={`min-h-12 rounded-full border-[3px] border-linea px-3 text-base font-bold ${sel ? 'bg-tinta text-white' : 'bg-papel'}`}
             >
               {pel}
             </button>
@@ -515,9 +515,9 @@ function FormIperc({
             className={`min-h-14 rounded-xl border-[3px] text-lg font-extrabold capitalize ${
               iperc.riesgo === r
                 ? r === 'alto'
-                  ? 'border-[#b00020] bg-[#b00020] text-white'
-                  : 'border-neutral-900 bg-neutral-900 text-white'
-                : 'border-neutral-900 bg-white'
+                  ? 'border-mal bg-mal text-white'
+                  : 'border-linea bg-tinta text-white'
+                : 'border-linea bg-papel'
             }`}
           >
             {r}
@@ -528,8 +528,8 @@ function FormIperc({
       <textarea rows={2} value={iperc.controles} onChange={(e) => setIperc({ ...iperc, controles: e.target.value })} />
 
       {iperc.riesgo === 'alto' && (
-        <div className="mt-3 rounded-xl border-[3px] border-[#b00020] p-3">
-          <p className="font-extrabold text-[#b00020]">Riesgo alto: el supervisor debe firmar antes de iniciar.</p>
+        <div className="mt-3 rounded-xl border-[3px] border-mal p-3">
+          <p className="font-extrabold text-mal">Riesgo alto: el supervisor debe firmar antes de iniciar.</p>
           {!iperc.supervisor_id ? (
             <>
               <Etiqueta>DNI del supervisor</Etiqueta>

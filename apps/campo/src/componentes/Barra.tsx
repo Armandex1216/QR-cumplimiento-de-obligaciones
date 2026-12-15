@@ -41,11 +41,11 @@ export function Barra({ version }: { version: number }) {
   return (
     <div className="sticky top-0 z-40">
       {EN_DESARROLLO && (
-        <div className="bg-[#f5b400] px-3 py-1.5 text-center text-sm font-extrabold text-black">
+        <div className="bg-oro px-3 py-1.5 text-center text-sm font-extrabold text-tinta">
           Módulo en desarrollo – los datos pueden ser de prueba
         </div>
       )}
-      <div className={`flex items-center justify-between px-3 py-2 text-sm font-bold text-white ${enLinea ? 'bg-[#0a7a2f]' : 'bg-neutral-800'}`}>
+      <div className={`flex items-center justify-between px-3 py-2 text-sm font-bold text-white ${enLinea ? 'bg-ok' : 'bg-tinta2'}`}>
         <span>
           {enLinea ? 'En línea' : 'Sin conexión'} · {pendientes} {pendientes === 1 ? 'registro pendiente' : 'registros pendientes'}
         </span>

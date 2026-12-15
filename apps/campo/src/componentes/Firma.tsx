@@ -42,7 +42,7 @@ export function Firma({ onListo, etiqueta = 'Firma aquí con el dedo' }: { onLis
       <p className="mb-1 font-bold">{etiqueta}</p>
       <canvas
         ref={lienzo}
-        className="h-44 w-full touch-none rounded-xl border-[3px] border-neutral-900 bg-white"
+        className="h-44 w-full touch-none rounded-xl border-[3px] border-linea bg-papel"
         onPointerDown={(e) => {
           dibujando.current = true;
           const [x, y] = punto(e);
