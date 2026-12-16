@@ -3,6 +3,7 @@ import { fechaLima } from '@ds024/core';
 import { EN_DESARROLLO } from '../config';
 import { recurso } from '../ui';
 import { ErrorMonitoreo, ingresar, resumen, salir, sesionGuardada, type Resumen, type Sesion } from './api';
+import { GeneradorQR } from './GeneradorQR';
 
 const TIPO_ALERTA: Record<string, string> = {
   autorizacion_invalida: 'Autorización inválida o vencida (T3)',
@@ -17,14 +18,14 @@ const TIPO_ALERTA: Record<string, string> = {
 const pct = (c: number, n: number) => (c + n === 0 ? null : Math.round((c / (c + n)) * 100));
 const hora = (iso: string) => new Date(iso).toLocaleString('es-PE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
-function Franja() {
+export function Franja() {
   if (!EN_DESARROLLO) return null;
   return (
     <div className="bg-oro px-3 py-1.5 text-center text-sm font-extrabold text-tinta">Módulo en desarrollo – los datos pueden ser de prueba</div>
   );
 }
 
-function Hero({ children, derecha }: { children: ReactNode; derecha?: ReactNode }) {
+export function Hero({ children, derecha }: { children: ReactNode; derecha?: ReactNode }) {
   return (
     <header className="relative overflow-hidden bg-[radial-gradient(120%_140%_at_85%_-20%,#3b3427_0%,#1a1917_55%)] px-5 pb-20 pt-5 text-white">
       <div className="pointer-events-none absolute -bottom-16 -right-16 h-56 w-56 rounded-full border-[28px] border-oro/15" />
@@ -40,7 +41,17 @@ function Hero({ children, derecha }: { children: ReactNode; derecha?: ReactNode 
 
 export function Monitoreo() {
   const [sesion, setSesion] = useState<Sesion | null>(() => sesionGuardada());
-  return sesion ? <Tablero sesion={sesion} onSalir={() => setSesion(null)} /> : <Login onEntrar={setSesion} />;
+  const [vista, setVista] = useState<'tablero' | 'qr'>(() => (location.hash === '#qr' ? 'qr' : 'tablero'));
+  const cambiar = (v: 'tablero' | 'qr') => {
+    history.replaceState(null, '', v === 'qr' ? '#qr' : location.pathname + location.search);
+    setVista(v);
+  };
+  if (!sesion) return <Login onEntrar={setSesion} />;
+  return vista === 'qr' ? (
+    <GeneradorQR sesion={sesion} onVolver={() => cambiar('tablero')} onSalir={() => setSesion(null)} />
+  ) : (
+    <Tablero sesion={sesion} onSalir={() => setSesion(null)} onQR={() => cambiar('qr')} />
+  );
 }
 
 function Login({ onEntrar }: { onEntrar: (s: Sesion) => void }) {
@@ -96,7 +107,7 @@ function Login({ onEntrar }: { onEntrar: (s: Sesion) => void }) {
   );
 }
 
-function Tablero({ sesion, onSalir }: { sesion: Sesion; onSalir: () => void }) {
+function Tablero({ sesion, onSalir, onQR }: { sesion: Sesion; onSalir: () => void; onQR: () => void }) {
   const hoy = fechaLima();
   const [desde, setDesde] = useState(hoy);
   const [hasta, setHasta] = useState(hoy);
@@ -146,6 +157,9 @@ function Tablero({ sesion, onSalir }: { sesion: Sesion; onSalir: () => void }) {
         derecha={
           <div className="flex items-center gap-3">
             <span className="hidden text-sm font-semibold text-[#bdb6a6] sm:inline">{sesion.email}</span>
+            <button onClick={onQR} className="rounded-xl bg-gradient-to-b from-[#d9b866] to-oro px-3 py-2 text-sm font-extrabold text-tinta">
+              ▦ Generar QR
+            </button>
             <button
               onClick={async () => {
                 await salir(sesion);

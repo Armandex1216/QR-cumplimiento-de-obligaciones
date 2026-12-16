@@ -142,3 +142,15 @@ export interface Resumen {
 export function resumen(s: Sesion, desde: string, hasta: string): Promise<Resumen> {
   return rpc<Resumen>('ds024_monitor_resumen', { p_token: s.token, p_desde: desde, p_hasta: hasta });
 }
+
+export interface PuntoQR {
+  codigo: string;
+  nombre: string;
+  tipo: string;
+  activo: boolean;
+  zonas: { codigo: string; nombre: string; activo: boolean }[];
+}
+
+export function puntosQR(s: Sesion): Promise<PuntoQR[]> {
+  return rpc<PuntoQR[]>('ds024_qr_puntos', { p_token: s.token });
+}
