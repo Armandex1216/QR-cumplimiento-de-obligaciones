@@ -45,6 +45,7 @@ body {
   font-family: Montserrat, system-ui, sans-serif;
   font-size: 18px;
   overscroll-behavior-y: contain;
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
@@ -58,8 +59,8 @@ input,
 select,
 textarea {
   border: 2px solid var(--color-linea);
-  border-radius: 12px;
-  padding: 13px 14px;
+  border-radius: 14px;
+  padding: 14px 15px;
   width: 100%;
   background: #fff;
   color: var(--color-tinta);
@@ -79,3 +80,13 @@ textarea:focus {
   text-transform: uppercase;
 }
 }
+
+@keyframes entrar { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes subir { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes latido { 0%, 100% { box-shadow: 0 0 0 0 rgba(195, 149, 49, .55); } 50% { box-shadow: 0 0 0 14px rgba(195, 149, 49, 0); } }
+.anim-entrar { animation: entrar .28s ease-out both; }
+.anim-subir { animation: subir .3s cubic-bezier(.2, .8, .2, 1) both; }
+.anim-pop { animation: pop .5s cubic-bezier(.2, .8, .2, 1) both; }
+.anim-latido { animation: latido 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .anim-entrar, .anim-subir, .anim-pop, .anim-latido { animation: none; } }

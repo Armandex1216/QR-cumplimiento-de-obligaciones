@@ -36,7 +36,7 @@ export function FotoCampo({
       ) : (
         <button
           onClick={() => setAbierta(true)}
-          className={`mt-2 w-full rounded-xl border-2 border-dashed px-3 py-3 text-base font-extrabold ${falta ? 'border-mal bg-mal-suave text-mal' : 'border-oro bg-oro-suave text-tinta'}`}
+          className={`mt-2 w-full rounded-2xl border-2 border-dashed px-3 py-4 text-base font-extrabold ${falta ? 'border-mal bg-mal-suave text-mal' : 'border-oro bg-oro-suave text-tinta'}`}
         >
           📷 {texto}
         </button>
@@ -56,19 +56,20 @@ export function FotoCampo({
 }
 
 export function BotonesCNA({ valor, onCambio }: { valor: Valor | null; onCambio: (v: Valor) => void }) {
-  const b = (v: Valor, txt: string, act: string) => (
+  const b = (v: Valor, icono: string, txt: string, act: string, base: string) => (
     <button
       onClick={() => onCambio(v)}
-      className={`min-h-12 rounded-xl border-2 px-2 text-base font-extrabold ${valor === v ? act : 'border-linea bg-papel text-tinta'}`}
+      className={`flex min-h-[64px] flex-col items-center justify-center rounded-2xl border-2 px-1 font-extrabold leading-tight transition active:scale-95 ${valor === v ? act : base}`}
     >
-      {txt}
+      <span className="text-2xl leading-none">{icono}</span>
+      <span className="mt-1 text-[15px]">{txt}</span>
     </button>
   );
   return (
-    <div className="mt-3 grid grid-cols-[1fr_1.15fr_0.8fr] gap-2">
-      {b('C', '✅ Cumple', 'border-ok bg-ok text-white')}
-      {b('NC', '❌ No cumple', 'border-mal bg-mal text-white')}
-      {b('NA', 'N/A', 'border-tinta bg-tinta text-white')}
+    <div className="mt-3 grid grid-cols-[1fr_1fr_0.75fr] gap-2">
+      {b('C', '✓', 'Cumple', 'border-ok bg-ok text-white shadow-[0_8px_18px_-10px_rgba(47,138,87,1)]', 'border-ok/40 bg-ok-suave text-ok')}
+      {b('NC', '✕', 'No cumple', 'border-mal bg-mal text-white shadow-[0_8px_18px_-10px_rgba(176,42,42,1)]', 'border-mal/40 bg-mal-suave text-mal')}
+      {b('NA', '—', 'N/A', 'border-tinta bg-tinta text-white', 'border-linea bg-papel text-mut')}
     </div>
   );
 }
@@ -121,7 +122,7 @@ export function PlazoLevantamiento({
             <button
               key={iso}
               onClick={() => onCambio(iso)}
-              className={`rounded-full border-2 px-3 py-1.5 text-sm font-bold ${valor === iso ? 'border-tinta bg-tinta text-white' : 'border-linea bg-papel'}`}
+              className={`rounded-full border-2 px-4 py-2 text-[15px] font-bold ${valor === iso ? 'border-tinta bg-tinta text-white' : 'border-linea bg-white'}`}
             >
               {o.etiqueta}
             </button>

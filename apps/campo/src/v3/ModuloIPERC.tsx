@@ -81,7 +81,7 @@ export function ModuloIPERC({
   };
 
   return (
-    <Pantalla titulo="IPERC continuo" sub={area.nombre} volver={onVolver}>
+    <Pantalla titulo="IPERC continuo" sub={area.nombre} volver={onVolver} pie={<Boton onClick={guardar} disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar IPERC'}</Boton>}>
       {errores.length > 0 && (
         <Aviso tipo="error">
           {errores.map((x) => (
@@ -190,9 +190,6 @@ export function ModuloIPERC({
         <input value={f.supervisor.medida} onChange={(e) => setF({ ...f, supervisor: { ...f.supervisor, medida: e.target.value } })} />
       </Tarjeta>
 
-      <Boton className="mt-5" onClick={guardar} disabled={guardando}>
-        {guardando ? 'Guardando…' : 'Guardar IPERC'}
-      </Boton>
     </Pantalla>
   );
 }

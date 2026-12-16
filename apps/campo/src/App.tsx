@@ -5,7 +5,6 @@ import { leerQR, type Modulo } from '@ds024/core';
 import { Barra } from './componentes/Barra';
 import { SYNC_TAG } from './config';
 import { db, type DesviacionLocal } from './db';
-import { InstalarApp } from './instalar-ui';
 import { ModuloChecklist } from './v3/ModuloChecklist';
 import { ModuloIP } from './v3/ModuloIP';
 import { ModuloIPERC } from './v3/ModuloIPERC';
@@ -21,7 +20,7 @@ import {
   type PaqueteV3,
   type SesionV3,
 } from './v3/datos';
-import { Bienvenida, Escanear, Guardado, Historial, Ingreso, Inicio, Levantar, MenuArea, MisDesviaciones, Registro } from './v3/Pantallas';
+import { Areas, Bienvenida, Escanear, Guardado, Historial, Ingreso, Inicio, Levantar, MenuArea, MisDesviaciones, NavInferior, Registro } from './v3/Pantallas';
 
 type Paso =
   | { p: 'bienvenida' }
@@ -34,9 +33,19 @@ type Paso =
   | { p: 'guardado'; area: AreaV3; resumen: string; enviado: boolean | null }
   | { p: 'desviaciones' }
   | { p: 'levantar'; d: DesviacionLocal }
-  | { p: 'historial' };
+  | { p: 'historial' }
+  | { p: 'areas' };
 
 /** QR escaneado con la cámara normal: llega como ?qr=DS024|AREA:…; se toma una vez y se limpia la dirección */
+function accionDeLaDireccion(): string | null {
+  const u = new URL(location.href);
+  const a = u.searchParams.get('accion');
+  if (!a) return null;
+  u.searchParams.delete('accion');
+  history.replaceState(null, '', u.pathname + u.search + u.hash);
+  return a;
+}
+
 function areaDeLaDireccion(): string | null {
   const qr = new URLSearchParams(location.search).get('qr');
   if (!qr) return null;
@@ -100,7 +109,8 @@ export function App() {
       const p = await leerPaqueteV3();
       setSesion(s);
       setPaquete(p?.persona?.id === s?.trabajador_id ? p : undefined);
-      setPaso(s ? { p: 'inicio' } : { p: 'bienvenida' });
+      const accion = accionDeLaDireccion();
+      setPaso(s ? (accion === 'escanear' ? { p: 'escanear' } : accion === 'desviaciones' ? { p: 'desviaciones' } : { p: 'inicio' }) : { p: 'bienvenida' });
       setCargando(false);
       if (s) {
         await recargarLocal(s, p);
@@ -130,6 +140,10 @@ export function App() {
     if (a) setPaso({ p: 'menu', area: a });
     else setAviso(`El área ${qrArea} no está activa en el sistema.`);
   }, [qrArea, sesion, paquete, paso.p]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [paso.p]);
 
   const entrar = async (s: SesionV3) => {
     await activarSesion(s.trabajador_id);
@@ -209,6 +223,9 @@ export function App() {
           />
         );
         break;
+      case 'areas':
+        vista = <Areas paquete={paquete} onArea={(a) => setPaso({ p: 'menu', area: a })} onVolver={inicio} />;
+        break;
       case 'historial':
         vista = <Historial sesion={sesion} paquete={paquete} version={version} onSync={() => sincronizarTodo()} onVolver={inicio} />;
         break;
@@ -224,7 +241,7 @@ export function App() {
               onEscanear={() => setPaso({ p: 'escanear' })}
               onArea={(a) => setPaso({ p: 'menu', area: a })}
               onDesviaciones={() => setPaso({ p: 'desviaciones' })}
-              onHistorial={() => setPaso({ p: 'historial' })}
+              onAreas={() => setPaso({ p: 'areas' })}
               onSalir={salir}
             />
           </>
@@ -240,8 +257,19 @@ export function App() {
           {aviso} ✕
         </button>
       )}
-      <InstalarApp />
       {vista}
+      {sesion && ['inicio', 'escanear', 'desviaciones', 'historial', 'areas'].includes(paso.p) && (
+        <NavInferior
+          actual={paso.p as 'inicio'}
+          desviaciones={desv.filter((d) => d.estado === 'abierta').length}
+          pendientes={pendientes}
+          onInicio={inicio}
+          onEscanear={() => setPaso({ p: 'escanear' })}
+          onDesviaciones={() => setPaso({ p: 'desviaciones' })}
+          onHistorial={() => setPaso({ p: 'historial' })}
+          onAreas={() => setPaso({ p: 'areas' })}
+        />
+      )}
     </div>
   );
 }

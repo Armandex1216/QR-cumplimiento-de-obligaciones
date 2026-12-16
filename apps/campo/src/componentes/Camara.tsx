@@ -1,5 +1,6 @@
 // Cámara dentro de la app. No hay selector de archivos: no se puede adjuntar desde la galería.
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { capturarDeVideo, type FotoTomada } from '../foto';
 import { Boton } from '../ui';
 
@@ -36,14 +37,15 @@ export function Camara({ conGps, onFoto, onCerrar }: { conGps: boolean; onFoto: 
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black">
+  // En un portal: así queda encima de todo (barra de guardar, navegación) aunque se abra dentro de una tarjeta
+  return createPortal(
+    <div className="fixed inset-0 z-[60] flex flex-col bg-black">
       {error ? (
         <p className="m-4 rounded-xl bg-papel p-4 font-bold text-mal">{error}</p>
       ) : (
         <video ref={video} playsInline muted onLoadedData={() => setLista(true)} className="min-h-0 flex-1 object-contain" />
       )}
-      <div className="grid grid-cols-2 gap-3 bg-black p-4">
+      <div className="grid grid-cols-2 gap-3 bg-black p-4 pb-[max(16px,env(safe-area-inset-bottom))]">
         <Boton variante="neutro" onClick={onCerrar}>
           Cancelar
         </Boton>
@@ -51,6 +53,7 @@ export function Camara({ conGps, onFoto, onCerrar }: { conGps: boolean; onFoto: 
           {ocupado ? 'Guardando…' : lista ? '📷 Tomar foto' : 'Abriendo cámara…'}
         </Boton>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

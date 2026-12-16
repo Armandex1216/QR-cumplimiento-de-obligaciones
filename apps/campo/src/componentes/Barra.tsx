@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { EN_DESARROLLO } from '../config';
 import { db, leerKV } from '../db';
 
-/** Franja "en desarrollo" + indicador de conexión y pendientes, siempre visibles arriba */
+/** Una sola franja delgada arriba: conexión y pendientes (y "prueba" mientras el módulo está en desarrollo) */
 export function Barra({ version }: { version: number }) {
   const [enLinea, setEnLinea] = useState(navigator.onLine);
   const [pendientes, setPendientes] = useState(0);
@@ -36,23 +36,22 @@ export function Barra({ version }: { version: number }) {
     };
   }, [version]);
 
-  const fecha = ultima
-    ? new Date(ultima).toLocaleString('es-PE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-    : 'nunca';
+  const hora = ultima ? new Date(ultima).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) : null;
+  const estado = !enLinea
+    ? pendientes
+      ? `Sin señal · ${pendientes} guardado${pendientes === 1 ? '' : 's'} en el celular`
+      : 'Sin señal · puedes seguir trabajando'
+    : pendientes
+      ? `Enviando ${pendientes}…`
+      : hora
+        ? `Todo enviado · ${hora}`
+        : 'En línea';
 
   return (
-    <div className="sticky top-0 z-40">
-      {EN_DESARROLLO && (
-        <div className="bg-oro px-3 py-1.5 text-center text-sm font-extrabold text-tinta">
-          Módulo en desarrollo – los datos pueden ser de prueba
-        </div>
-      )}
-      <div className={`flex items-center justify-between px-3 py-2 text-sm font-bold text-white ${enLinea ? 'bg-ok' : 'bg-tinta2'}`}>
-        <span>
-          {enLinea ? 'En línea' : 'Sin conexión'} · {pendientes} {pendientes === 1 ? 'por enviar' : 'por enviar'}
-        </span>
-        <span>Última sync: {fecha}</span>
-      </div>
+    <div className="sticky top-0 z-40 flex items-center gap-2 bg-tinta px-3 pb-1.5 pt-[max(6px,env(safe-area-inset-top))] text-[13px] font-bold text-[#e9e3d4]">
+      <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${enLinea ? (pendientes ? 'bg-oro' : 'bg-[#4fd18b]') : 'bg-[#e05a4f]'}`} />
+      <span className="truncate">{estado}</span>
+      {EN_DESARROLLO && <span className="ml-auto shrink-0 rounded-full bg-oro px-2 py-0.5 text-[11px] font-black uppercase text-tinta">Prueba</span>}
     </div>
   );
 }

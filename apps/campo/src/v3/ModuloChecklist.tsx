@@ -4,7 +4,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { componerItems, elegirPreguntas, MODULOS, type Criticidad, type ItemModulo, type Valor } from '@ds024/core';
 import type { FotoTomada } from '../foto';
-import { Aviso, Boton, Etiqueta, Pantalla, Tarjeta } from '../ui';
+import { Aviso, Boton, Etiqueta, Pantalla, Progreso, Tarjeta } from '../ui';
 import { BotonesCNA, FotoCampo, guardarModulo, PlazoLevantamiento, type DesviacionNueva } from './comunes';
 import { categoriaDe, type AreaV3, type PaqueteV3, type Procedimiento, type SesionV3 } from './datos';
 
@@ -39,28 +39,63 @@ function ItemCNA({
   r,
   onCambio,
   marcar,
+  onSiguiente,
 }: {
   n: number;
   fila: Fila;
   r: Respuesta;
   onCambio: (r: Respuesta) => void;
   marcar: boolean;
+  onSiguiente: () => void;
 }) {
   const falta = marcar ? faltantes(r) : [];
+  const [abierto, setAbierto] = useState(true);
+  const plegado = !abierto && (r.valor === 'C' || r.valor === 'NA');
+  const chip =
+    fila.criticidad === 'alta'
+      ? 'bg-mal-suave text-mal'
+      : fila.criticidad === 'media'
+        ? 'bg-oro-suave text-oro3'
+        : 'bg-arena text-mut';
+  if (plegado)
+    return (
+      <button id={`it-${fila.codigo}`} onClick={() => setAbierto(true)} className="mt-2 flex w-full items-center gap-3 rounded-2xl border border-linea/70 bg-papel px-3 py-2.5 text-left active:bg-arena">
+        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-lg font-black text-white ${r.valor === 'C' ? 'bg-ok' : 'bg-tinta'}`}>
+          {r.valor === 'C' ? '✓' : '—'}
+        </span>
+        <span className="line-clamp-2 flex-1 text-[15px] font-semibold leading-snug text-mut">
+          {n}. {fila.texto}
+        </span>
+        <span className="text-xs font-bold text-oro3">Cambiar</span>
+      </button>
+    );
   return (
-    <Tarjeta className={`mt-3 ${falta.length ? 'border-2 border-mal' : r.valor === 'NC' ? 'border-2 border-mal/50' : ''}`}>
-      <p className="text-lg font-bold leading-snug">
-        <span className="mr-1 text-oro3">{n}.</span> {fila.texto}
+    <div
+      id={`it-${fila.codigo}`}
+      className={`anim-entrar mt-3 rounded-3xl border bg-papel p-4 shadow-[0_12px_30px_-18px_rgba(26,25,23,.45)] ${falta.length ? 'border-2 border-mal' : r.valor === 'NC' ? 'border-2 border-mal/50' : 'border-linea/70'}`}
+    >
+      <div className="flex items-start gap-3">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-tinta text-sm font-black text-oro2">{n}</span>
+        <p className="pt-0.5 text-lg font-bold leading-snug">{fila.texto}</p>
+      </div>
+      <p className="ml-11 mt-1.5 flex flex-wrap gap-1.5 text-xs font-bold">
+        <span className={`rounded-full px-2 py-0.5 ${chip}`}>{fila.criticidad === 'alta' ? 'Crítico' : fila.criticidad === 'media' ? 'Importante' : 'Menor'}</span>
+        {fila.referencia && <span className="rounded-full bg-arena px-2 py-0.5 text-mut">{fila.referencia} DS 024</span>}
       </p>
-      <p className="mt-1 text-xs font-semibold text-mut">
-        {fila.criticidad === 'alta' ? '🔴 Crítico' : fila.criticidad === 'media' ? '🟠 Importante' : '⚪ Menor'}
-        {fila.referencia ? ` · ${fila.referencia} DS 024-2016-EM` : ''}
-      </p>
-      <BotonesCNA valor={r.valor} onCambio={(v) => onCambio({ ...r, valor: v })} />
+      <BotonesCNA
+        valor={r.valor}
+        onCambio={(v) => {
+          onCambio({ ...r, valor: v });
+          if (v !== 'NC') {
+            setAbierto(false);
+            onSiguiente();
+          }
+        }}
+      />
       {r.valor === 'NC' && (
-        <div className="mt-3 rounded-xl bg-mal-suave p-3">
-          <p className="text-sm font-extrabold text-mal">Registra la desviación para poder continuar</p>
-          <Etiqueta>¿Qué encontraste? (descripción)</Etiqueta>
+        <div className="anim-entrar mt-3 rounded-2xl bg-mal-suave p-3">
+          <p className="text-sm font-extrabold text-mal">Registra la desviación (obligatorio)</p>
+          <Etiqueta>1 · ¿Qué encontraste?</Etiqueta>
           <textarea
             rows={3}
             value={r.descripcion}
@@ -68,12 +103,18 @@ function ItemCNA({
             placeholder="Ej.: pasadizo hacia el tablero obstruido con cajas de repuestos"
             className={falta.includes('descripción') ? 'border-mal' : ''}
           />
+          <Etiqueta>2 · Foto</Etiqueta>
           <FotoCampo foto={r.foto} onFoto={(f) => onCambio({ ...r, foto: f })} falta={falta.includes('foto')} />
           <PlazoLevantamiento criticidad={fila.criticidad} valor={r.plazo} onCambio={(p) => onCambio({ ...r, plazo: p })} falta={falta.includes('plazo')} />
+          {r.descripcion.trim().length >= 5 && r.foto && r.plazo && (
+            <button onClick={onSiguiente} className="mt-3 w-full rounded-xl bg-white px-3 py-2.5 font-extrabold text-mal">
+              Listo, siguiente ↓
+            </button>
+          )}
         </div>
       )}
       {falta.length > 0 && <p className="mt-2 text-sm font-extrabold text-mal">Falta: {falta.join(', ')}</p>}
-    </Tarjeta>
+    </div>
   );
 }
 
@@ -131,7 +172,17 @@ export function ModuloChecklist({
   };
 
   const todas = { ...resp, ...pasos };
-  const respondidas = Object.values(todas).filter((r) => r.valor).length;
+  const orden = [...items.map((i) => i.codigo), ...filasPasos.map((f) => f.codigo)];
+  /** Lleva la vista a la siguiente pregunta sin responder */
+  const siguiente = (desde: string) => {
+    setTimeout(() => {
+      const i = orden.indexOf(desde);
+      const prox = orden.slice(i + 1).find((c) => !document.getElementById(`it-${c}`)?.querySelector('.bg-ok, .bg-tinta.text-white, .bg-mal.text-white'));
+      const el = prox ? document.getElementById(`it-${prox}`) : document.getElementById('fin-checklist');
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 120);
+  };
+  const respondidas = Object.values(todas).filter((r) => !faltantes(r).length).length;
   const total = items.length + filasPasos.length;
 
   const guardar = async () => {
@@ -146,7 +197,7 @@ export function ModuloChecklist({
     if (incompletos.length) problemas.push(`${incompletos.length} ítem(s) sin completar`);
     if (problemas.length) {
       setError(problemas.join(' · '));
-      document.querySelector('.border-mal')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.querySelector('main .border-mal')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     setGuardando(true);
@@ -214,9 +265,26 @@ export function ModuloChecklist({
   };
 
   return (
-    <Pantalla titulo={MODULOS[modulo].nombre} sub={area.nombre} volver={onVolver}>
+    <Pantalla
+      titulo={MODULOS[modulo].nombre}
+      sub={area.nombre}
+      volver={onVolver}
+      pie={
+        <>
+          <div className="mb-2 flex items-center gap-3">
+            <Progreso valor={respondidas} total={total} className="flex-1" />
+            <span className="text-sm font-extrabold">
+              {respondidas}/{total}
+            </span>
+          </div>
+          <Boton onClick={guardar} disabled={guardando || total === 0} variante={respondidas === total ? 'exito' : 'primario'}>
+            {guardando ? 'Guardando…' : respondidas === total ? '✓ Guardar y enviar' : `Guardar (faltan ${total - respondidas})`}
+          </Boton>
+        </>
+      }
+    >
       <p className="text-sm font-semibold text-mut">
-        Inicio: {new Date(iniciado.current).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })} · {respondidas} de {total} respondidos
+        🕒 Empezaste a las {new Date(iniciado.current).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })} · Marca cada punto que ves en el área.
       </p>
 
       {esVeo && (
@@ -234,7 +302,7 @@ export function ModuloChecklist({
 
       {items.length === 0 && <Aviso>Esta área aún no tiene ítems para este módulo.</Aviso>}
       {items.map((it, i) => (
-        <ItemCNA key={it.codigo} n={i + 1} fila={it} r={resp[it.codigo]} marcar={marcar} onCambio={(r) => setResp((x) => ({ ...x, [it.codigo]: r }))} />
+        <ItemCNA key={it.codigo} n={i + 1} fila={it} r={resp[it.codigo]} marcar={marcar} onSiguiente={() => siguiente(it.codigo)} onCambio={(r) => setResp((x) => ({ ...x, [it.codigo]: r }))} />
       ))}
 
       {esVeo && (
@@ -265,7 +333,7 @@ export function ModuloChecklist({
         </Tarjeta>
       )}
       {filasPasos.map((f, i) => (
-        <ItemCNA key={f.codigo} n={items.length + i + 1} fila={f} r={pasos[f.codigo]} marcar={marcar} onCambio={(r) => setPasos((x) => ({ ...x, [f.codigo]: r }))} />
+        <ItemCNA key={f.codigo} n={items.length + i + 1} fila={f} r={pasos[f.codigo]} marcar={marcar} onSiguiente={() => siguiente(f.codigo)} onCambio={(r) => setPasos((x) => ({ ...x, [f.codigo]: r }))} />
       ))}
       {proc && preguntas.length > 0 && (
         <Tarjeta className="mt-5">
@@ -292,12 +360,10 @@ export function ModuloChecklist({
         </Tarjeta>
       )}
 
+      <div id="fin-checklist" />
       <Etiqueta>Observaciones (opcional)</Etiqueta>
-      <textarea rows={2} value={obs} onChange={(e) => setObs(e.target.value)} />
+      <textarea rows={2} value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Algo más que quieras anotar" />
       {error && <Aviso tipo="error">{error}</Aviso>}
-      <Boton className="mt-4" onClick={guardar} disabled={guardando || total === 0}>
-        {guardando ? 'Guardando…' : 'Guardar y enviar'}
-      </Boton>
     </Pantalla>
   );
 }

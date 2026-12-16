@@ -85,7 +85,7 @@ export function ModuloIP({
   };
 
   return (
-    <Pantalla titulo="Identificación de peligros" sub={area.nombre} volver={onVolver}>
+    <Pantalla titulo="Identificación de peligros" sub={area.nombre} volver={onVolver} pie={<Boton onClick={guardar} disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar y enviar'}</Boton>}>
       <datalist id="peligros-cat">
         {paquete.peligros.map((p) => (
           <option key={p} value={p} />
@@ -127,9 +127,6 @@ export function ModuloIP({
         ＋ Agregar otro peligro
       </Boton>
       {error && <Aviso tipo="error">{error}</Aviso>}
-      <Boton className="mt-4" onClick={guardar} disabled={guardando}>
-        {guardando ? 'Guardando…' : 'Guardar y enviar'}
-      </Boton>
     </Pantalla>
   );
 }
