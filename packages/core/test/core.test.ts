@@ -15,6 +15,18 @@ import {
   validarRespuesta,
   verificarPin,
   exportarMatrizCSV,
+  claseRiesgo,
+  componerItems,
+  elegirPreguntas,
+  estadoPlazo,
+  ipercVacio,
+  modulosDe,
+  nivelRiesgo,
+  plazoMaximo,
+  semaforoCuota,
+  semanaDe,
+  validarIperc,
+  type ItemModulo,
   type Area,
   type ContextoChecklist,
   type Item,
@@ -233,5 +245,69 @@ describe('Hashes', () => {
     const base = Array.from({ length: 72 }, (_, i) => (i * 37) % 255);
     const parecida = base.map((v, i) => (i === 10 ? v + 1 : v));
     expect(distanciaHamming(dHash(base), dHash(parecida))).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('v3: módulos por área', () => {
+  const banco = [
+    { codigo: 'G1', modulo: 'INSP', alcance: 'GENERAL', para: 'todos', texto: 'g1', criticidad: 'media', referencia: null, orden: 1 },
+    { codigo: 'G2', modulo: 'INSP', alcance: 'GENERAL', para: 'todos', texto: 'g2', criticidad: 'media', referencia: null, orden: 2 },
+    ...Array.from({ length: 5 }, (_, i) => ({ codigo: `E${i}`, modulo: 'INSP', alcance: 'entorno:almacen', para: 'todos', texto: '', criticidad: 'media', referencia: null, orden: 10 + i })),
+    ...Array.from({ length: 6 }, (_, i) => ({ codigo: `A${i}`, modulo: 'INSP', alcance: 'area:GRIFO', para: 'todos', texto: '', criticidad: 'alta', referencia: null, orden: 50 + i })),
+    { codigo: 'X', modulo: 'EPP', alcance: 'excepto:oficina', para: 'todos', texto: '', criticidad: 'media', referencia: null, orden: 1 },
+  ] as ItemModulo[];
+  it('máximo 10: primero los del área, luego generales y luego el entorno', () => {
+    const r = componerItems(banco, 'INSP', { codigo: 'GRIFO', entorno: 'almacen' }, 'campo').map((i) => i.codigo);
+    expect(r).toHaveLength(10);
+    expect(r).toEqual(['G1', 'G2', 'E0', 'E1', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5']);
+  });
+  it('“excepto:oficina” no aparece en oficinas', () => {
+    expect(componerItems(banco, 'EPP', { codigo: 'TI', entorno: 'oficina' }, 'trabajador')).toEqual([]);
+    expect(componerItems(banco, 'EPP', { codigo: 'GRIFO', entorno: 'almacen' }, 'trabajador')).toHaveLength(1);
+  });
+  it('módulos y cuotas por categoría', () => {
+    expect(modulosDe('trabajador')).toEqual(['EPP', 'OL', 'VEO', 'IPERC']);
+    expect(modulosDe('lider')).toHaveLength(5);
+    expect(semaforoCuota(2, 'lider')).toBe('ambar');
+    expect(semaforoCuota(3, 'lider')).toBe('verde');
+    expect(semaforoCuota(1, 'lider')).toBe('rojo');
+    expect(semaforoCuota(5, 'trabajador')).toBe('verde');
+    expect(semaforoCuota(1, 'campo')).toBe('rojo');
+  });
+  it('matriz IPERC igual a la de línea base', () => {
+    expect(nivelRiesgo(3, 'C')).toBe(13);
+    expect(nivelRiesgo(2, 'D')).toBe(12);
+    expect(nivelRiesgo(5, 'B')).toBe(19);
+    expect(nivelRiesgo(2, 'E')).toBe(16);
+    expect(claseRiesgo(8)).toBe('A');
+    expect(claseRiesgo(13)).toBe('M');
+    expect(claseRiesgo(22)).toBe('B');
+  });
+  it('plazos: alta 24 h, el resto 48 h; estado del plazo', () => {
+    const d = new Date('2026-12-16T15:00:00Z');
+    expect(plazoMaximo('alta', d).toISOString()).toBe('2026-12-17T15:00:00.000Z');
+    expect(plazoMaximo('baja', d).toISOString()).toBe('2026-12-18T15:00:00.000Z');
+    expect(estadoPlazo('2026-12-16T14:00:00Z', d)).toBe('vencida');
+    expect(estadoPlazo('2026-12-16T22:00:00Z', d)).toBe('vence_hoy');
+  });
+  it('semana con el formato del servidor', () => {
+    expect(semanaDe(new Date('2026-12-16T15:00:00Z'))).toBe('2026-S51');
+  });
+  it('IPERC: valida filas y que el residual no empeore', () => {
+    const i = ipercVacio('Grifo', 'Juan Pérez', new Date('2026-12-16T15:00:00Z'));
+    expect(i.hora).toBe('10:00');
+    expect(validarIperc(i).length).toBeGreaterThan(0);
+    i.actividad = 'Reparación de tubería de 6"';
+    i.filas = [{ peligro: 'Trabajo en caliente', riesgo: 'Quemaduras', nivel: 8, controles: 'EPP de soldador', residual: 22 }];
+    expect(validarIperc(i)).toEqual([]);
+    i.filas[0].residual = 5;
+    expect(validarIperc(i)[0]).toMatch(/residual/);
+  });
+  it('preguntas: 5 al azar y reproducibles con la semilla', () => {
+    const banco2 = Array.from({ length: 12 }, (_, k) => ({ p: `p${k}`, opciones: ['a', 'b'], correcta: 0 }));
+    const a = elegirPreguntas(banco2, 5, 42);
+    expect(a).toHaveLength(5);
+    expect(elegirPreguntas(banco2, 5, 42)).toEqual(a);
+    expect(new Set(a.map((x) => x.p)).size).toBe(5);
   });
 });

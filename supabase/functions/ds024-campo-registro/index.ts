@@ -1,6 +1,7 @@
 // Autoregistro en la app de campo (primera vez, con conexión).
-//  { accion: 'areas' }  → áreas activas para el formulario
-//  { accion: 'registrar', dni, nombre, area, rol, pin } → crea a la persona en el padrón con su PIN
+//  { accion: 'areas' }  → áreas activas y cargos para el formulario
+//  { accion: 'registrar', dni, nombre, area, cargo, pin } → crea a la persona en el padrón con su PIN.
+//  El cargo define la categoría de cuota (campo, líder o trabajador) y con ella los módulos que llena.
 // Después la app ingresa con ds024-campo-login como cualquier otra persona.
 import { admin, CORS, hashPin, json } from '../_shared/comun.ts';
 
@@ -16,7 +17,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'Método no permitido' }, 405);
 
-  let c: { accion?: string; dni?: string; nombre?: string; area?: string; rol?: string; pin?: string };
+  let c: { accion?: string; dni?: string; nombre?: string; area?: string; cargo?: string; pin?: string };
   try {
     c = await req.json();
   } catch {
@@ -25,20 +26,26 @@ Deno.serve(async (req) => {
   const sb = admin();
 
   if (c.accion === 'areas') {
-    const { data } = await sb.from('ds024_areas').select('codigo, nombre').eq('activo', true).order('nombre');
-    return json({ areas: data ?? [] });
+    const [{ data }, { data: cargos }] = await Promise.all([
+      sb.from('ds024_areas').select('codigo, nombre').eq('activo', true).order('orden'),
+      sb.from('ds024_cargos').select('nombre, categoria').order('categoria').order('orden'),
+    ]);
+    return json({ areas: data ?? [], cargos: cargos ?? [] });
   }
   if (c.accion !== 'registrar') return json({ error: 'Acción no válida' }, 400);
 
   const dni = String(c.dni ?? '').trim().toUpperCase();
   const nombre = String(c.nombre ?? '').trim().replace(/\s+/g, ' ');
   const areaCod = String(c.area ?? '').trim().toUpperCase();
-  const rol = String(c.rol ?? '');
+  const cargo = String(c.cargo ?? '').trim();
   const pin = String(c.pin ?? '');
 
   if (!/^[0-9A-Z]{6,12}$/.test(dni)) return json({ error: 'Escribe tu DNI (solo números, 8 dígitos).' }, 400);
   if (nombre.length < 5 || nombre.length > 80 || !nombre.includes(' ')) return json({ error: 'Escribe tus nombres y apellidos.' }, 400);
-  if (rol !== 'supervisor' && rol !== 'colaborador') return json({ error: 'Elige tu rol.' }, 400);
+  const { data: cg } = await sb.from('ds024_cargos').select('nombre, categoria').eq('nombre', cargo).maybeSingle();
+  if (!cg) return json({ error: 'Elige tu cargo.' }, 400);
+  const categoria = cg.categoria as 'campo' | 'lider' | 'trabajador';
+  const rol = categoria === 'trabajador' ? 'colaborador' : 'supervisor';
   if (!/^\d{4}$/.test(pin)) return json({ error: 'El PIN tiene 4 dígitos.' }, 400);
   if (/^(\d)\1{3}$/.test(pin)) return json({ error: 'Elige un PIN menos fácil (no 4 dígitos iguales).' }, 400);
 
@@ -74,6 +81,8 @@ Deno.serve(async (req) => {
     pin_salt: salt,
     pin_iter: ITER,
     origen: 'autoregistro',
+    cargo,
+    categoria,
   });
   if (error) {
     if (error.code === '23505') return json({ error: 'Este DNI ya está registrado. Ingresa con tu PIN.' }, 409);

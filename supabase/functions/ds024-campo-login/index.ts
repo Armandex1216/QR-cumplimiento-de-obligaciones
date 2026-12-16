@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
   const sb = admin();
   const { data: t } = await sb
     .from('ds024_trabajadores')
-    .select('id, dni, codigo, nombre, rol, es_auditor, area_id, supervisor_id, pin_hash, pin_salt, pin_iter, intentos_fallidos, bloqueado_hasta, activo')
+    .select('id, dni, codigo, nombre, rol, es_auditor, area_id, supervisor_id, cargo, categoria, pin_hash, pin_salt, pin_iter, intentos_fallidos, bloqueado_hasta, activo')
     .or(`dni.eq.${ident},codigo.eq.${ident}`)
     .maybeSingle();
 
@@ -61,6 +61,8 @@ Deno.serve(async (req) => {
       es_auditor: t.es_auditor,
       area_id: t.area_id,
       supervisor_id: t.supervisor_id,
+      cargo: t.cargo,
+      categoria: t.categoria,
     },
     pin: { hash: t.pin_hash, salt: t.pin_salt, iter: t.pin_iter },
   });

@@ -81,7 +81,22 @@ supabase functions deploy ds024-sync-registro --no-verify-jwt
 
 Las funciones van con `--no-verify-jwt` porque autentican con su propio token de sesión de campo (creado tras validar DNI + PIN).
 
-### Matriz vigente (v2)
+### v3: cinco módulos por área (vigente)
+
+Cada área tiene su QR. Al escanearlo, si la sesión está abierta en el celular, la persona elige qué llenar hoy:
+**Orden y limpieza, Inspección de área, VEO / Check list de labor, IP y EPP** (supervisión de campo y líderes) o
+**EPP, Orden y limpieza, VEO e IPERC continuo** (trabajadores). Cuotas por semana (lunes a domingo, hora de Lima):
+supervisión de campo 5, líderes 2–3, trabajadores 5 (`ds024_configuracion`). "No cumple" exige descripción, foto y
+plazo (24 h si es crítico, 48 h el resto); la persona levanta sus desviaciones con foto en "Mis desviaciones".
+
+- Contenido: `matriz/v3_contenido.py` (33 áreas, cargos, 268 ítems, procedimientos con banco de preguntas) →
+  `python3 matriz/v3_contenido.py supabase/migrations/<versión>_ds024_v3_contenido.sql` (también deja `matriz/v3_items.csv`).
+  Cada checklist toma hasta 10 ítems: primero los del área, luego los generales y luego los del entorno.
+- Edge Functions v3: `ds024-m-paquete`, `ds024-m-sync`, `ds024-panel` (+ `ds024-campo-registro` y `ds024-campo-login` con cargo).
+- Panel (`monitoreo.html`): cuotas por persona, desviaciones con fotos, registros con hora de inicio/fin, IPERC continuo
+  en formato COF-DGG05 (Excel y PDF) y peligros reportados para actualizar el IPERC de línea base.
+
+### Matriz v2 (anterior)
 
 `matriz/matriz_ds024_v2.csv` (121 ítems) cubre completos el **Art. 38** (numerales 1–13), el **Art. 39** (relevo de guardia) y el **Art. 44** (literales a–l), más los trabajos de alto riesgo del **Art. 129** (altura, caliente, espacio confinado, excavación, izaje, eléctrico) con sus artículos 130–135, inspecciones (Art. 143), señalización (127–128), EPP (81, 108), primeros auxilios (161) y orden y limpieza (210–212). En "¿Qué harás hoy?" cada trabajo de alto riesgo y la conducción activan sus propios ítems. Para cambiarla: edita el CSV y genera la v3 con el comando de abajo.
 

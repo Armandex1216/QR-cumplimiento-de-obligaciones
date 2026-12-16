@@ -22,7 +22,9 @@ export function Barra({ version }: { version: number }) {
   useEffect(() => {
     let vivo = true;
     (async () => {
-      const n = await db.registros.where('estado').anyOf('pendiente', 'error', 'enviando').count();
+      const n =
+        (await db.m_registros.where('estado').anyOf('pendiente', 'error', 'enviando').count()) +
+        (await db.m_levantamientos.where('estado').anyOf('pendiente', 'error', 'enviando').count());
       const u = await leerKV<number>('ultima_sync');
       if (vivo) {
         setPendientes(n);
@@ -47,7 +49,7 @@ export function Barra({ version }: { version: number }) {
       )}
       <div className={`flex items-center justify-between px-3 py-2 text-sm font-bold text-white ${enLinea ? 'bg-ok' : 'bg-tinta2'}`}>
         <span>
-          {enLinea ? 'En línea' : 'Sin conexión'} · {pendientes} {pendientes === 1 ? 'registro pendiente' : 'registros pendientes'}
+          {enLinea ? 'En línea' : 'Sin conexión'} · {pendientes} {pendientes === 1 ? 'por enviar' : 'por enviar'}
         </span>
         <span>Última sync: {fecha}</span>
       </div>

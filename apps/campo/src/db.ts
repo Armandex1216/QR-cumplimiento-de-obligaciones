@@ -79,7 +79,55 @@ export interface BlobLocal {
   creado_en: number;
 }
 
+// ── v3: módulos por área ─────────────────────────────────────────────
+export interface RegistroModuloLocal {
+  uuid: string;
+  estado: EstadoRegistro;
+  creado_en: number;
+  trabajador_id: string;
+  area_id: string;
+  modulo: string;
+  semana: string;
+  payload: Record<string, unknown>;
+  resumen: string;
+  intentos: number;
+  proximo_intento: number;
+  error?: string;
+  enviado_en?: number;
+}
+export interface LevantamientoLocal {
+  id: string; // id de la desviación
+  estado: EstadoRegistro;
+  creado_en: number;
+  trabajador_id: string;
+  descripcion: string;
+  levantado_en: string;
+  intentos: number;
+  proximo_intento: number;
+  error?: string;
+}
+/** Desviación tal como la ve la persona (del servidor o recién creada en el celular) */
+export interface DesviacionLocal {
+  id: string;
+  registro_uuid: string;
+  trabajador_id: string;
+  area_id: string;
+  modulo: string;
+  item_texto: string;
+  descripcion: string;
+  criticidad: 'alta' | 'media' | 'baja';
+  plazo: string;
+  creado_en: string;
+  estado: 'abierta' | 'levantada';
+  levantado_en?: string | null;
+  levantamiento_desc?: string | null;
+  foto_id?: string;
+}
+
 class BaseDS024 extends Dexie {
+  m_registros!: Table<RegistroModuloLocal, string>;
+  m_levantamientos!: Table<LevantamientoLocal, string>;
+  m_desviaciones!: Table<DesviacionLocal, string>;
   kv!: Table<{ clave: string; valor: unknown }, string>;
   sesiones!: Table<Sesion, string>;
   registros!: Table<RegistroLocal, string>;
@@ -92,6 +140,11 @@ class BaseDS024 extends Dexie {
       sesiones: 'trabajador_id, dni, codigo',
       registros: 'uuid, estado, trabajador_id, area_id, fecha_local, creado_en',
       blobs: 'id, registro_uuid, creado_en',
+    });
+    this.version(2).stores({
+      m_registros: 'uuid, estado, trabajador_id, semana, creado_en',
+      m_levantamientos: 'id, estado, trabajador_id',
+      m_desviaciones: 'id, trabajador_id, estado, plazo',
     });
   }
 }

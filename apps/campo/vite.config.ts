@@ -25,7 +25,7 @@ export default defineConfig({
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}'],
         // Monitoreo (panel, siempre en línea) no se guarda en caché: así cada cambio se ve al recargar
-        globIgnores: ['**/monitoreo.html', '**/assets/monitoreo-*.js'],
+        globIgnores: ['**/monitoreo.html', '**/assets/monitoreo-*.js', '**/assets/exceljs*.js'],
       },
       manifest: {
         name: 'Cumplimiento DS 024 (QR)',

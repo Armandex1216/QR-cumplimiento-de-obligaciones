@@ -154,3 +154,109 @@ export interface PuntoQR {
 export function puntosQR(s: Sesion): Promise<PuntoQR[]> {
   return rpc<PuntoQR[]>('ds024_qr_puntos', { p_token: s.token });
 }
+
+// ── v3: módulos por área ─────────────────────────────────────────────
+export interface PersonaV3 {
+  id: string;
+  nombre: string;
+  cargo: string | null;
+  categoria: 'campo' | 'lider' | 'trabajador';
+  area: string | null;
+  hechos: number;
+  modulos: string[];
+  ultimo: string | null;
+  desv_abiertas: number;
+  desv_vencidas: number;
+}
+export interface DesviacionV3 {
+  id: string;
+  modulo: string;
+  item_texto: string;
+  descripcion: string;
+  criticidad: 'alta' | 'media' | 'baja';
+  plazo: string;
+  creado_en: string;
+  estado: 'abierta' | 'levantada';
+  levantado_en: string | null;
+  levantamiento_desc: string | null;
+  foto_path: string;
+  foto_subida: boolean;
+  levantamiento_foto_path: string | null;
+  levantamiento_foto_subida: boolean;
+  registro_uuid: string;
+  persona: string;
+  categoria: string;
+  area: string;
+  area_codigo: string;
+  vencida: boolean;
+  levantada_fuera_de_plazo: boolean;
+}
+export interface RegistroV3 {
+  uuid: string;
+  modulo: string;
+  categoria: string;
+  iniciado_en: string;
+  terminado_en: string;
+  recibido_en: string;
+  fecha_local: string;
+  total_items: number;
+  cumple: number;
+  no_cumple: number;
+  no_aplica: number;
+  puntaje_quiz: number | null;
+  segundos: number;
+  persona: string;
+  cargo: string | null;
+  area: string;
+  area_codigo: string;
+}
+export interface PanelV3 {
+  semana: string;
+  desde: string;
+  hasta: string;
+  cuotas: { campo: number; lider: number; lider_min: number; trabajador: number };
+  personas: PersonaV3[];
+  areas: { codigo: string; nombre: string; entorno: string; registros: number; no_cumple: number; cumple: number; desv_abiertas: number; desv_vencidas: number }[];
+  modulos: Record<string, number>;
+  por_dia: { fecha: string; n: number }[];
+  tendencia: { semana: string; registros: number; personas: number }[];
+  desviaciones: DesviacionV3[];
+  registros: RegistroV3[];
+}
+export interface DetalleRegistroV3 extends Omit<RegistroV3, 'segundos' | 'fecha_local'> {
+  reloj_envio: string | null;
+  gps: { lat: number; lng: number; precision_m: number } | null;
+  datos: Record<string, unknown>;
+  fotos: { id: string; path: string; subida: boolean }[];
+  desviaciones: (DesviacionV3 & { item_codigo: string | null })[];
+}
+export interface PeligroAgregado {
+  area: string;
+  area_codigo: string;
+  peligro: string;
+  riesgos: string | null;
+  controles: string | null;
+  actividades: string | null;
+  peor_nivel: number | null;
+  veces: number;
+  personas: number;
+  ultima: string;
+  fuentes: string[];
+}
+
+export const panelV3 = (s: Sesion, semana?: string) => rpc<PanelV3>('ds024_m_panel', { p_token: s.token, p_semana: semana ?? null });
+export const registroV3 = (s: Sesion, uuid: string) => rpc<DetalleRegistroV3>('ds024_m_panel_registro', { p_token: s.token, p_uuid: uuid });
+export const peligrosV3 = (s: Sesion, desde?: string) => rpc<PeligroAgregado[]>('ds024_m_panel_peligros', { p_token: s.token, p_desde: desde ?? null });
+
+/** URLs firmadas (10 min) de las fotos de evidencia */
+export async function fotosPanel(s: Sesion, paths: string[]): Promise<Record<string, string>> {
+  if (!paths.length) return {};
+  const r = await fetch(`${SUPABASE_URL}/functions/v1/ds024-panel`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
+    body: JSON.stringify({ token: s.token, paths }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new ErrorMonitoreo(d.error === 'SESION_INVALIDA' ? MENSAJES.SESION_INVALIDA : d.error ?? `Error ${r.status}`, d.error === 'SESION_INVALIDA');
+  return d.urls ?? {};
+}

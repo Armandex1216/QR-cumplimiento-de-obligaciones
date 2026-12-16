@@ -4,7 +4,6 @@
 import { verificarPin } from '@ds024/core';
 import { llamar, ErrorApi } from './api';
 import { db, guardarKV, type PinGuardado, type Sesion } from './db';
-import { actualizarPaquete } from './sync';
 
 const INTENTOS_MAX = 5;
 const BLOQUEO_MS = 15 * 60_000;
@@ -18,7 +17,11 @@ async function buscarSesion(ident: string): Promise<Sesion | undefined> {
 
 interface RespuestaLogin {
   token: string;
-  trabajador: Omit<Sesion, 'token' | 'pin' | 'intentos' | 'bloqueado_hasta' | 'trabajador_id'> & { id: string };
+  trabajador: Omit<Sesion, 'token' | 'pin' | 'intentos' | 'bloqueado_hasta' | 'trabajador_id'> & {
+    id: string;
+    cargo?: string | null;
+    categoria?: 'campo' | 'lider' | 'trabajador';
+  };
   pin: PinGuardado;
 }
 
@@ -69,9 +72,9 @@ export async function identificar(ident: string, pin: string): Promise<Sesion> {
     intentos: 0,
     bloqueado_hasta: null,
   };
+  Object.assign(nueva, { cargo: r.trabajador.cargo ?? null, categoria: r.trabajador.categoria });
   await db.sesiones.put(nueva);
   await guardarKV('ultimo_dni', nueva.dni);
   await guardarKV('ultima_sesion', nueva.trabajador_id);
-  await actualizarPaquete(true).catch(() => undefined);
   return nueva;
 }

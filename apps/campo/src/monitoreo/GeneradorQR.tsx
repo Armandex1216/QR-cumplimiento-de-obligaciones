@@ -39,8 +39,7 @@ export function GeneradorQR({ sesion, onVolver, onSalir }: { sesion: Sesion; onV
         // Por defecto: todo lo activo (área activa y sus sub-zonas activas)
         const s = new Set<string>();
         for (const a of p.filter((x) => x.activo)) {
-          s.add(a.codigo);
-          for (const z of a.zonas.filter((x) => x.activo)) s.add(`${a.codigo}/${z.codigo}`);
+          s.add(a.codigo); // v3: un QR por área; las sub-zonas se marcan a mano si se necesitan
         }
         setMarcados(s);
       })

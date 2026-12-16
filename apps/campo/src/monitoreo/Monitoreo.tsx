@@ -4,6 +4,7 @@ import { EN_DESARROLLO } from '../config';
 import { recurso } from '../ui';
 import { ErrorMonitoreo, ingresar, resumen, salir, sesionGuardada, type Resumen, type Sesion } from './api';
 import { GeneradorQR } from './GeneradorQR';
+import { PanelV3 } from './PanelV3';
 
 const TIPO_ALERTA: Record<string, string> = {
   autorizacion_invalida: 'Autorización inválida o vencida (T3)',
@@ -50,7 +51,7 @@ export function Monitoreo() {
   return vista === 'qr' ? (
     <GeneradorQR sesion={sesion} onVolver={() => cambiar('tablero')} onSalir={() => setSesion(null)} />
   ) : (
-    <Tablero sesion={sesion} onSalir={() => setSesion(null)} onQR={() => cambiar('qr')} />
+    <PanelV3 sesion={sesion} onSalir={() => setSesion(null)} onQR={() => cambiar('qr')} />
   );
 }
 
@@ -107,7 +108,8 @@ function Login({ onEntrar }: { onEntrar: (s: Sesion) => void }) {
   );
 }
 
-function Tablero({ sesion, onSalir, onQR }: { sesion: Sesion; onSalir: () => void; onQR: () => void }) {
+// Tablero de la versión anterior (obligaciones Art. 38/44); se conserva por si se necesita consultar
+export function Tablero({ sesion, onSalir, onQR }: { sesion: Sesion; onSalir: () => void; onQR: () => void }) {
   const hoy = fechaLima();
   const [desde, setDesde] = useState(hoy);
   const [hasta, setHasta] = useState(hoy);
@@ -366,7 +368,7 @@ function Tablero({ sesion, onSalir, onQR }: { sesion: Sesion; onSalir: () => voi
   );
 }
 
-function Campo({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
+export function Campo({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
   return (
     <label className="block w-40">
       <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-oro3">{etiqueta}</span>
@@ -375,7 +377,7 @@ function Campo({ etiqueta, children }: { etiqueta: string; children: ReactNode }
   );
 }
 
-function Chip({ children, onClick, activo }: { children: ReactNode; onClick: () => void; activo?: boolean }) {
+export function Chip({ children, onClick, activo }: { children: ReactNode; onClick: () => void; activo?: boolean }) {
   return (
     <button
       onClick={onClick}
@@ -386,7 +388,7 @@ function Chip({ children, onClick, activo }: { children: ReactNode; onClick: () 
   );
 }
 
-function Kpi({ titulo, valor, nota, tono = '' }: { titulo: string; valor: number | string; nota?: string; tono?: '' | 'ok' | 'mal' | 'oro' }) {
+export function Kpi({ titulo, valor, nota, tono = '' }: { titulo: string; valor: number | string; nota?: string; tono?: '' | 'ok' | 'mal' | 'oro' }) {
   const color = { '': 'text-tinta', ok: 'text-ok', mal: 'text-mal', oro: 'text-oro3' }[tono];
   return (
     <div className="rounded-2xl border border-linea bg-papel px-4 py-3">
@@ -397,7 +399,7 @@ function Kpi({ titulo, valor, nota, tono = '' }: { titulo: string; valor: number
   );
 }
 
-function Panel({ titulo, sub, children, className = '' }: { titulo: string; sub?: string; children: ReactNode; className?: string }) {
+export function Panel({ titulo, sub, children, className = '' }: { titulo: string; sub?: string; children: ReactNode; className?: string }) {
   return (
     <section className={`rounded-2xl border border-linea bg-papel p-4 ${className}`}>
       <h2 className="titulo-osw text-xl">{titulo}</h2>
@@ -407,7 +409,7 @@ function Panel({ titulo, sub, children, className = '' }: { titulo: string; sub?
   );
 }
 
-function Tabla({ cab, children }: { cab: string[]; children: ReactNode }) {
+export function Tabla({ cab, children }: { cab: string[]; children: ReactNode }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-[15px]">
@@ -426,7 +428,7 @@ function Tabla({ cab, children }: { cab: string[]; children: ReactNode }) {
   );
 }
 
-function Barra({ valor }: { valor: number | null }) {
+export function Barra({ valor }: { valor: number | null }) {
   if (valor === null) return <span className="text-sm text-mut">Sin datos</span>;
   const color = valor >= 90 ? 'bg-ok' : valor >= 75 ? 'bg-oro' : 'bg-mal';
   return (
@@ -439,6 +441,6 @@ function Barra({ valor }: { valor: number | null }) {
   );
 }
 
-function Vacio({ children }: { children: ReactNode }) {
+export function Vacio({ children }: { children: ReactNode }) {
   return <p className="rounded-xl bg-arena p-3 text-sm font-semibold text-mut">{children}</p>;
 }
