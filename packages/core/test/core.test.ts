@@ -5,6 +5,7 @@ import {
   dHash,
   distanciaHamming,
   escribirQR,
+  escribirEnlaceQR,
   filasAItems,
   hashPin,
   leerMatrizCSV,
@@ -74,6 +75,11 @@ describe('QR', () => {
     expect(leerQR('DS024|AREA:TI|ZONA:')).toEqual({ area: 'TI', zona: null });
     expect(leerQR('https://evil.example')).toBeNull();
     expect(escribirQR('ti')).toBe('DS024|AREA:TI|ZONA:');
+    const enlace = escribirEnlaceQR('https://portal.example/cumplimiento/?x=1#qr', 'TALLER-MANT', 'SOLDADURA');
+    expect(enlace).toBe('https://portal.example/cumplimiento/?qr=DS024%7CAREA%3ATALLER-MANT%7CZONA%3ASOLDADURA');
+    expect(leerQR(enlace)).toEqual({ area: 'TALLER-MANT', zona: 'SOLDADURA' });
+    expect(leerQR('https://x.example/?qr=DS024|AREA:TI|ZONA:')).toEqual({ area: 'TI', zona: null });
+    expect(leerQR('https://x.example/?qr=https://evil.example')).toBeNull();
   });
 });
 

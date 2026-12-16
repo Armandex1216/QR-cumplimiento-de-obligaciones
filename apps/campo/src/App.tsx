@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ACTIVIDADES, type Actividad, type CodigoQR, type GrupoObligacion, type RolApp } from '@ds024/core';
+import { ACTIVIDADES, leerQR, type Actividad, type CodigoQR, type GrupoObligacion, type RolApp } from '@ds024/core';
 import { db, leerKV, leerPaquete, type Paquete, type RegistroLocal, type Sesion } from './db';
 import { identificar, ErrorIdentidad } from './identidad';
 import { actualizarPaquete, sincronizar } from './sync';
@@ -9,6 +9,25 @@ import { Escaner } from './componentes/Escaner';
 import { Checklist, prepararChecklist, type ContextoLlenado } from './pantallas/Checklist';
 import { Reporte } from './pantallas/Reporte';
 import { Aviso, Boton, Etiqueta, Pantalla } from './ui';
+import { alCambiar, esIOS, instalar, puedeInstalar, yaInstalada } from './instalar';
+
+// QR escaneado con la cámara normal del celular: llega como ?qr=DS024|AREA:…|ZONA:…
+// Se toma una vez y se limpia la dirección, para que recargar no repita el flujo.
+function qrDeLaDireccion(): CodigoQR | null {
+  const qr = new URLSearchParams(location.search).get('qr');
+  if (!qr) return null;
+  const u = new URL(location.href);
+  u.searchParams.delete('qr');
+  history.replaceState(null, '', u.pathname + u.search + u.hash);
+  return leerQR(qr);
+}
+
+function validarQR(paquete: Paquete, qr: CodigoQR): string | null {
+  const area = paquete.areas.find((a) => a.codigo === qr.area);
+  if (!area) return `El área ${qr.area} no está activa en la matriz descargada.`;
+  if (qr.zona && !paquete.zonas.some((z) => z.area_id === area.id && z.codigo === qr.zona)) return `La sub-zona ${qr.zona} no existe en ${area.nombre}.`;
+  return null;
+}
 
 type Paso =
   | { p: 'inicio' }
@@ -39,6 +58,17 @@ export function App() {
   const [cargando, setCargando] = useState(true);
   const [version, setVersion] = useState(0); // refresca la barra de estado
   const refrescar = () => setVersion((v) => v + 1);
+  const [qrPendiente, setQrPendiente] = useState<CodigoQR | null>(() => qrDeLaDireccion());
+  const [errorQR, setErrorQR] = useState<string | null>(null);
+
+  // Abrir directo el área del QR apenas el celular tenga la matriz descargada
+  useEffect(() => {
+    if (cargando || !qrPendiente || !paquete || paso.p !== 'inicio') return;
+    setQrPendiente(null);
+    const error = validarQR(paquete, qrPendiente);
+    if (error) setErrorQR(error);
+    else setPaso({ p: 'rol', qr: qrPendiente, destino: 'checklist' });
+  }, [cargando, qrPendiente, paquete, paso.p]);
 
   useEffect(() => {
     leerPaquete().then((p) => {
@@ -77,7 +107,7 @@ export function App() {
   let contenido;
   switch (paso.p) {
     case 'inicio':
-      contenido = <Inicio paquete={paquete} ir={setPaso} />;
+      contenido = <Inicio paquete={paquete} ir={setPaso} qrPendiente={qrPendiente} errorQR={errorQR} />;
       break;
     case 'preparar':
       contenido = (
@@ -149,10 +179,36 @@ export function App() {
   );
 }
 
-function Inicio({ paquete, ir }: { paquete?: Paquete; ir: (p: Paso) => void }) {
+function InstalarApp() {
+  const [, setN] = useState(0);
+  useEffect(() => alCambiar(() => setN((n) => n + 1)), []);
+  if (yaInstalada()) return null;
+  if (puedeInstalar())
+    return (
+      <Boton variante="secundario" className="mb-4" onClick={() => void instalar()}>
+        📲 Instalar la app en este celular
+      </Boton>
+    );
+  if (esIOS())
+    return (
+      <Aviso>
+        <b>Instalar en iPhone:</b> toca el botón Compartir <span aria-hidden="true">⬆️</span> de Safari y elige <b>“Agregar a inicio”</b>.
+      </Aviso>
+    );
+  return null;
+}
+
+function Inicio({ paquete, ir, qrPendiente, errorQR }: { paquete?: Paquete; ir: (p: Paso) => void; qrPendiente: CodigoQR | null; errorQR: string | null }) {
   if (!paquete) {
     return (
       <Pantalla titulo="Cumplimiento DS 024" sub="Art. 38 Supervisores · Art. 44 Trabajadores">
+        <InstalarApp />
+        {qrPendiente && (
+          <Aviso tipo="alerta">
+            Escaneaste el QR del área <b>{qrPendiente.area}</b>
+            {qrPendiente.zona ? ` / ${qrPendiente.zona}` : ''}. Primero prepara este celular; luego se abrirá su checklist.
+          </Aviso>
+        )}
         <Aviso>
           Antes de usar la app sin internet, este celular necesita descargar la matriz y el padrón. Ingresa una vez con tu DNI y PIN
           teniendo conexión.
@@ -163,6 +219,8 @@ function Inicio({ paquete, ir }: { paquete?: Paquete; ir: (p: Paso) => void }) {
   }
   return (
     <Pantalla titulo="Cumplimiento DS 024" sub={`Art. 38 Supervisores · Art. 44 Trabajadores · Matriz v${paquete.matriz_version}`}>
+      <InstalarApp />
+      {errorQR && <Aviso tipo="error">{errorQR}</Aviso>}
       <div className="grid gap-4">
         <Boton className="min-h-24 text-2xl" onClick={() => ir({ p: 'escanear', destino: 'checklist' })}>
           📷 Escanear QR
@@ -244,10 +302,8 @@ function PasoEscanear({ paquete, destino, ir, onVolver }: { paquete: Paquete; de
   const [error, setError] = useState<string | null>(null);
   const alLeer = useCallback(
     (qr: CodigoQR) => {
-      const area = paquete.areas.find((a) => a.codigo === qr.area);
-      if (!area) return setError(`El área ${qr.area} no está activa en la matriz descargada.`);
-      if (qr.zona && !paquete.zonas.some((z) => z.area_id === area.id && z.codigo === qr.zona))
-        return setError(`La sub-zona ${qr.zona} no existe en ${area.nombre}.`);
+      const e = validarQR(paquete, qr);
+      if (e) return setError(e);
       ir({ p: 'rol', qr, destino });
     },
     [paquete, destino, ir],

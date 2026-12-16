@@ -2,7 +2,7 @@
 // El QR solo lleva códigos (DS024|AREA:<código>|ZONA:<código>), nunca datos personales.
 import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
-import { escribirQR } from '@ds024/core';
+import { escribirEnlaceQR } from '@ds024/core';
 import { EN_DESARROLLO } from '../config';
 import { recurso } from '../ui';
 import { ErrorMonitoreo, puntosQR, salir, type PuntoQR, type Sesion } from './api';
@@ -54,19 +54,21 @@ export function GeneradorQR({ sesion, onVolver, onSalir }: { sesion: Sesion; onV
       });
   }, [sesion, onSalir]);
 
+  // La app vive en la misma carpeta que este panel (dominio propio o /cumplimiento/ del portal)
+  const base = useMemo(() => new URL('./', location.href).toString(), []);
   const visibles = useMemo(() => (puntos ?? []).filter((a) => verInactivas || a.activo), [puntos, verInactivas]);
 
   const hojas: Hoja[] = useMemo(() => {
     const out: Hoja[] = [];
     for (const a of puntos ?? []) {
-      if (marcados.has(a.codigo)) out.push({ clave: a.codigo, texto: escribirQR(a.codigo), area: a, zona: null });
+      if (marcados.has(a.codigo)) out.push({ clave: a.codigo, texto: escribirEnlaceQR(base, a.codigo), area: a, zona: null });
       for (const z of a.zonas) {
         const k = `${a.codigo}/${z.codigo}`;
-        if (marcados.has(k)) out.push({ clave: k, texto: escribirQR(a.codigo, z.codigo), area: a, zona: z });
+        if (marcados.has(k)) out.push({ clave: k, texto: escribirEnlaceQR(base, a.codigo, z.codigo), area: a, zona: z });
       }
     }
     return out;
-  }, [puntos, marcados]);
+  }, [puntos, marcados, base]);
 
   const alternar = (k: string) =>
     setMarcados((prev) => {
@@ -159,6 +161,8 @@ export function GeneradorQR({ sesion, onVolver, onSalir }: { sesion: Sesion; onV
                 ))}
               </div>
               <p className="mt-3 text-sm font-semibold text-mut">
+                Cada QR abre <b>{base}</b> directo en su área: se puede escanear con la cámara normal del celular o desde la app.
+                <br />
                 En la ventana de impresión elige tamaño <b>A5</b>, márgenes <b>Ninguno</b> y activa <b>Gráficos de fondo</b>. También puedes guardar como
                 PDF.
               </p>
@@ -195,7 +199,7 @@ function HojaA5({ hoja, prueba }: { hoja: Hoja; prueba: boolean }) {
         <p className="titulo-osw text-[24pt] uppercase leading-tight">{hoja.zona ? hoja.zona.nombre : hoja.area.nombre}</p>
         {hoja.zona && <p className="text-[12pt] font-bold text-oro3">{hoja.area.nombre}</p>}
         <div className="mt-[5mm] w-[105mm]" dangerouslySetInnerHTML={{ __html: svg }} />
-        <p className="mt-[5mm] text-[12pt] font-semibold">Escanea con la app de campo y llena tu checklist</p>
+        <p className="mt-[5mm] text-[12pt] font-semibold">Escanea con la cámara de tu celular y llena tu checklist</p>
         <p className="mt-1 text-[10pt] font-bold text-mut">
           Código: {hoja.area.codigo}
           {hoja.zona ? ` / ${hoja.zona.codigo}` : ''}
