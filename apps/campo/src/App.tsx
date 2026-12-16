@@ -516,20 +516,35 @@ function PasoActividades({ base, ir, onVolver }: { base: Omit<ContextoLlenado, '
   return (
     <Pantalla titulo="¿Qué harás hoy?" volver={onVolver}>
       <p className="mb-3 font-semibold">Marca todo lo que aplique. Si solo trabajas en oficina, continúa sin marcar.</p>
-      <div className="grid gap-3">
-        {ACTIVIDADES.map((a) => {
-          const activo = sel.includes(a.id);
-          return (
-            <button
-              key={a.id}
-              onClick={() => setSel(activo ? sel.filter((x) => x !== a.id) : [...sel, a.id])}
-              className={`min-h-16 rounded-xl border-2 px-4 text-left text-xl font-bold ${activo ? 'border-tinta bg-tinta text-white' : 'border-linea bg-papel'}`}
-            >
-              {activo ? '☑' : '☐'} {a.etiqueta}
-            </button>
-          );
-        })}
-      </div>
+      {[false, true].map((altoRiesgo) => (
+        <div key={String(altoRiesgo)} className="mb-4">
+          {altoRiesgo && (
+            <div className="mb-2 rounded-xl bg-mal px-3 py-2 text-white">
+              <p className="font-extrabold">⚠ Trabajos de alto riesgo</p>
+              <p className="text-sm font-semibold">Requieren PETAR firmado y supervisión permanente (Art. 129, 130 y 38.13).</p>
+            </div>
+          )}
+          <div className="grid gap-2">
+            {ACTIVIDADES.filter((a) => a.alto_riesgo === altoRiesgo).map((a) => {
+              const activo = sel.includes(a.id);
+              return (
+                <button
+                  key={a.id}
+                  onClick={() => setSel(activo ? sel.filter((x) => x !== a.id) : [...sel, a.id])}
+                  className={`min-h-16 rounded-xl border-2 px-4 py-2 text-left ${
+                    activo ? (altoRiesgo ? 'border-mal bg-mal text-white' : 'border-tinta bg-tinta text-white') : 'border-linea bg-papel'
+                  }`}
+                >
+                  <span className="block text-xl font-bold">
+                    {activo ? '☑' : '☐'} {a.etiqueta}
+                  </span>
+                  <span className={`block text-sm font-semibold ${activo ? 'text-white/80' : 'text-mut'}`}>{a.ayuda}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
       <Boton className="mt-5" onClick={seguir}>
         Continuar al checklist
       </Boton>

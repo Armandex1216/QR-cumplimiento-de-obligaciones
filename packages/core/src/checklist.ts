@@ -11,13 +11,30 @@ import {
 } from './tipos';
 
 /** Actividades de "¿Qué harás hoy?" que activan cada frecuencia por evento */
+export const ACTIVIDADES_ALTO_RIESGO: Actividad[] = ['altura', 'caliente', 'confinado', 'excavacion', 'izaje', 'electrico'];
+
 export const ACTIVIDADES_POR_FRECUENCIA: Partial<Record<Frecuencia, Actividad[]>> = {
-  'Al salir a campo': ['campo'],
+  // Cualquier tarea fuera de la oficina implica salir a campo
+  'Al salir a campo': ['campo', 'operar', 'conducir', 'manipular', 'intervenir', ...ACTIVIDADES_ALTO_RIESGO],
   'Al operar': ['operar'],
   'Al manipular': ['manipular'],
-  'Al intervenir': ['intervenir', 'caliente'],
-  'Al usar': ['operar', 'manipular', 'intervenir', 'caliente'],
+  'Al intervenir': ['intervenir', 'caliente', 'electrico'],
+  'Al usar': ['operar', 'manipular', 'intervenir', ...ACTIVIDADES_ALTO_RIESGO],
+  'Al realizar trabajo de alto riesgo': ACTIVIDADES_ALTO_RIESGO,
+  'Al trabajar en altura': ['altura'],
+  'Al trabajar en caliente': ['caliente'],
+  'Al ingresar a espacio confinado': ['confinado'],
+  'Al excavar': ['excavacion'],
+  'Al izar cargas': ['izaje'],
+  'Al intervenir energía eléctrica': ['electrico'],
+  'Al conducir': ['conducir'],
 };
+
+/** Orden de las obligaciones en el checklist: como en el reglamento (Art. 38.1 → 38.13, 39; Art. 44 a → l) */
+export const ORDEN_OBLIGACIONES = [
+  'S8', 'S1', 'S2', 'S3', 'S4', 'S5', 'S7', 'S9', 'S6', 'S10', 'S11', 'S12',
+  'T1', 'T2', 'T8', 'T3', 'T4', 'T9', 'T5', 'T10', 'T11', 'T7', 'T6', 'T12',
+];
 
 /** Obligaciones del supervisor de oficina que siguen siendo diarias */
 export const OBLIGACIONES_DIARIAS_OFICINA = ['S2', 'S4'];
@@ -102,8 +119,10 @@ export function tocaHoy(item: Item, ctx: ContextoChecklist): boolean {
 }
 
 function ordenObligacion(codigo: string): number {
+  const i = ORDEN_OBLIGACIONES.indexOf(codigo);
+  if (i >= 0) return i;
   const m = /^([ST])(\d+)$/.exec(codigo);
-  return m ? Number(m[2]) : 99;
+  return m ? 100 + Number(m[2]) : 999;
 }
 
 /** Arma el checklist del día agrupado por obligación (S1…S7 / T1…T7). */

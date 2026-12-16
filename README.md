@@ -81,6 +81,10 @@ supabase functions deploy ds024-sync-registro --no-verify-jwt
 
 Las funciones van con `--no-verify-jwt` porque autentican con su propio token de sesión de campo (creado tras validar DNI + PIN).
 
+### Matriz vigente (v2)
+
+`matriz/matriz_ds024_v2.csv` (121 ítems) cubre completos el **Art. 38** (numerales 1–13), el **Art. 39** (relevo de guardia) y el **Art. 44** (literales a–l), más los trabajos de alto riesgo del **Art. 129** (altura, caliente, espacio confinado, excavación, izaje, eléctrico) con sus artículos 130–135, inspecciones (Art. 143), señalización (127–128), EPP (81, 108), primeros auxilios (161) y orden y limpieza (210–212). En "¿Qué harás hoy?" cada trabajo de alto riesgo y la conducción activan sus propios ítems. Para cambiarla: edita el CSV y genera la v3 con el comando de abajo.
+
 ### Cargar la matriz desde el CSV
 
 ```bash

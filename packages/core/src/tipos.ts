@@ -15,6 +15,15 @@ export const FRECUENCIAS = [
   'Al intervenir',
   'Cuando ocurra',
   'Según programa',
+  // Trabajos de alto riesgo (Art. 129 DS 024-2016-EM) y conducción
+  'Al realizar trabajo de alto riesgo',
+  'Al trabajar en altura',
+  'Al trabajar en caliente',
+  'Al ingresar a espacio confinado',
+  'Al excavar',
+  'Al izar cargas',
+  'Al intervenir energía eléctrica',
+  'Al conducir',
 ] as const;
 export type Frecuencia = (typeof FRECUENCIAS)[number];
 
@@ -23,11 +32,17 @@ export type EvidenciaTipo = (typeof EVIDENCIAS)[number];
 
 /** Respuestas de "¿Qué harás hoy?" */
 export const ACTIVIDADES = [
-  { id: 'campo', etiqueta: 'Salir a campo' },
-  { id: 'operar', etiqueta: 'Operar equipos' },
-  { id: 'manipular', etiqueta: 'Manipular cargas o reactivos' },
-  { id: 'intervenir', etiqueta: 'Intervenir equipos' },
-  { id: 'caliente', etiqueta: 'Trabajos en caliente' },
+  { id: 'campo', etiqueta: 'Salir a campo', ayuda: 'Recorrer o trabajar fuera de la oficina', alto_riesgo: false },
+  { id: 'operar', etiqueta: 'Operar equipos', ayuda: 'Máquinas, montacargas, equipos móviles', alto_riesgo: false },
+  { id: 'conducir', etiqueta: 'Conducir vehículo', ayuda: 'Camioneta, bus o vehículo liviano', alto_riesgo: false },
+  { id: 'manipular', etiqueta: 'Manipular cargas o químicos', ayuda: 'Carga manual, reactivos, combustibles', alto_riesgo: false },
+  { id: 'intervenir', etiqueta: 'Mantenimiento de equipos', ayuda: 'Intervenir, reparar o limpiar equipos', alto_riesgo: false },
+  { id: 'altura', etiqueta: 'Trabajo en altura', ayuda: 'A 1.80 m o más sobre el piso', alto_riesgo: true },
+  { id: 'caliente', etiqueta: 'Trabajo en caliente', ayuda: 'Soldar, cortar, esmerilar, llama abierta', alto_riesgo: true },
+  { id: 'confinado', etiqueta: 'Espacio confinado', ayuda: 'Tanques, tolvas, buzones, chimeneas', alto_riesgo: true },
+  { id: 'excavacion', etiqueta: 'Excavación o zanja', ayuda: 'De 1.50 m de profundidad o más', alto_riesgo: true },
+  { id: 'izaje', etiqueta: 'Izaje de cargas', ayuda: 'Grúa, puente grúa, tecle, montacargas con carga suspendida', alto_riesgo: true },
+  { id: 'electrico', etiqueta: 'Trabajo eléctrico', ayuda: 'Tableros, líneas, alta tensión', alto_riesgo: true },
 ] as const;
 export type Actividad = (typeof ACTIVIDADES)[number]['id'];
 

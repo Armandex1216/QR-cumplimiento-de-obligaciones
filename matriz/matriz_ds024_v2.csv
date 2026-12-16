@@ -1,0 +1,122 @@
+Código,Área,Rol,Obligación,Art. DS 024,Ítem a verificar,Evidencia,Frecuencia,¿Permite N/A?
+B-S-01,Todas (base),Supervisor,S8,38.1,Realicé al menos una observación planeada de tarea (OPT) a mi personal y retroalimenté en el momento al trabajador observado,Dato: N.º de OPT realizadas,Diaria,No
+B-S-02,Todas (base),Supervisor,S8,38.1 y 44.h,"Verifiqué que mi personal se presentó apto: sin signos de alcohol, drogas ni fatiga, y con EMO y aptitud para altura geográfica vigentes",,Al salir a campo,No
+B-S-03,Todas (base),Supervisor,S1,38.2 y 210,"Inspeccioné el orden y limpieza del área a mi cargo: pasadizos y salidas libres, materiales apilados de forma estable, sin derrames ni residuos fuera de su contenedor",Foto,Diaria,No
+B-S-04,Todas (base),Supervisor,S1,211,"Los residuos se segregan según el código de colores (generales, reaprovechables, peligrosos) y ningún contenedor está desbordado",,Diaria,No
+B-S-05,Todas (base),Supervisor,S2,38.3 y 95,Revisé y firmé los IPERC continuos de mi personal antes de iniciar las tareas y validé que el riesgo residual quede en nivel aceptable,Dato: N.º de IPERC continuos revisados,Diaria,Sí
+B-S-06,Todas (base),Supervisor,S2,96,"Los controles de cada tarea siguen la jerarquía (eliminación, sustitución, ingeniería, señalización y administrativos, EPP al final); ningún riesgo alto se controla solo con EPP",,Al salir a campo,No
+B-S-07,Todas (base),Supervisor,S2,97,"El IPERC de línea base y el mapa de riesgos del área están vigentes, publicados en el área y el personal conoce los riesgos de su puesto",Foto,Mensual,No
+B-S-08,Todas (base),Supervisor,S3,38.4 y 99,Cada tarea tiene su PETS vigente disponible en el frente de trabajo; para tareas no rutinarias sin PETS se elaboró el ATS antes de iniciar,,Al salir a campo,No
+B-S-09,Todas (base),Supervisor,S3,38.4 y 81,"El personal usa el EPP certificado y en buen estado que exige la tarea: casco con barbiquejo, lentes, calzado de seguridad, guantes, y protección auditiva y respiratoria donde corresponde",,Al salir a campo,No
+B-S-10,Todas (base),Supervisor,S3,108,El personal a la intemperie usa bloqueador solar FPS 30 o más y ropa contra frío y radiación UV,,Al salir a campo,Sí
+B-S-11,Todas (base),Supervisor,S4,38.5 y 76,Di la charla de 5 minutos antes del inicio de labores con los peligros específicos de hoy y registré a los asistentes,Formulario: Charla de 5 minutos,Diaria,No
+B-S-12,Todas (base),Supervisor,S4,127 y 128,"La señalización del área cumple el código de señales y colores (Anexo 17), está visible y legible, y en zonas de alto riesgo indica al responsable y su teléfono",,Semanal,No
+B-S-13,Todas (base),Supervisor,S5,38.8,"Atendí de inmediato el peligro reportado: aislé la zona, apliqué el control y comuniqué la acción a quien lo reportó",,Cuando ocurra,No
+B-S-14,Todas (base),Supervisor,S5,38.6,Investigué la situación que un trabajador o un miembro del Comité de SSO consideró peligrosa y registré causas y acciones,,Cuando ocurra,No
+B-S-15,Todas (base),Supervisor,S5,38.8,No tengo reportes de actos o condiciones subestándar de mi personal pendientes fuera de plazo,,Semanal,Sí
+B-S-16,Todas (base),Supervisor,S7,38.7,Las máquinas en operación tienen sus guardas y dispositivos de protección colocados; ninguna opera con guardas retiradas o anuladas,,Al salir a campo,Sí
+B-S-17,Todas (base),Supervisor,S7,38.11 y 135,"Verifiqué el bloqueo y señalización de los equipos en mantenimiento: cada interviniente con su candado y tarjeta, energía residual liberada y prueba de arranque en cero",Foto,Al intervenir,Sí
+B-S-18,Todas (base),Supervisor,S9,38.9,"Sé dónde está y qué tarea hace cada persona a mi cargo hoy, y tengo comunicación con ella (radio o celular)",,Diaria,No
+B-S-19,Todas (base),Supervisor,S6,38.10 y 161,"El botiquín del área está completo y con insumos vigentes, y hay personal entrenado en primeros auxilios en el turno",,Semanal,No
+B-S-20,Todas (base),Supervisor,S6,38.10,"El personal conoce la ruta de evacuación, el punto de reunión y los teléfonos de emergencia; la ruta está señalizada y despejada",,Mensual,No
+B-S-21,Todas (base),Supervisor,S6,143,"Extintores del área inspeccionados: manómetro en zona operativa, precinto y pasador, tarjeta del mes, señalizados y con acceso libre",Foto,Mensual,No
+B-S-22,Todas (base),Supervisor,S6,38.10,"Ante el accidente brindé primeros auxilios, activé la respuesta a emergencias y evacué al lesionado y al personal en peligro",,Cuando ocurra,No
+B-S-23,Todas (base),Supervisor,S10,38.12,"Ninguna tarea se ejecuta hoy con riesgo alto sin controlar; si la hubo, paralicé la operación hasta eliminar o minimizar el peligro",,Al salir a campo,No
+B-S-24,Todas (base),Supervisor,S10,38.12,Paralicé la operación por riesgo alto y no se reinició hasta eliminar o minimizar el peligro,,Cuando ocurra,No
+B-S-25,Todas (base),Supervisor,S12,39,"En el cambio de guardia entregué (o recibí) por escrito los peligros y riesgos pendientes, y prioricé los trabajos críticos",,Al salir a campo,Sí
+AR-S-01,Todas (base),Supervisor,S11,130,"El PETAR de cada trabajo de alto riesgo está llenado, firmado por mí y por el jefe de área en este turno, y visible en el lugar",Foto,Al realizar trabajo de alto riesgo,No
+AR-S-02,Todas (base),Supervisor,S11,38.13,Hay un supervisor permanente asignado al trabajo de alto riesgo mientras dure la tarea,,Al realizar trabajo de alto riesgo,No
+AR-S-03,Todas (base),Supervisor,S11,75,Los ejecutantes tienen la capacitación específica de este trabajo de alto riesgo vigente y están autorizados,,Al realizar trabajo de alto riesgo,No
+AR-S-04,Todas (base),Supervisor,S11,128,"El área está delimitada y señalizada, con letrero que indica al responsable del trabajo y su teléfono",,Al realizar trabajo de alto riesgo,No
+AR-S-05,Todas (base),Supervisor,S6,38.10,"Hay plan de rescate y respuesta a emergencias para este trabajo, con el equipo de rescate disponible en el lugar",,Al realizar trabajo de alto riesgo,No
+ALT-S-01,Todas (base),Supervisor,S11,134,"Todo trabajador a 1.80 m o más usa sistema de detención de caídas: arnés de cuerpo entero, línea de anclaje con absorbedor y punto de anclaje independiente y resistente",Foto,Al trabajar en altura,No
+ALT-S-02,Todas (base),Supervisor,S11,134,Cada ejecutante tiene su certificado médico de aptitud para trabajo en altura vigente (anual),,Al trabajar en altura,No
+ALT-S-03,Todas (base),Supervisor,S11,143,"Andamios con tarjeta de habilitación vigente, plataforma completa, barandas y rodapié; escaleras portátiles con inspección mensual",,Al trabajar en altura,Sí
+ALT-S-04,Todas (base),Supervisor,S11,134,El área inferior está delimitada contra caída de objetos y las herramientas están amarradas,,Al trabajar en altura,No
+CAL-S-01,Todas (base),Supervisor,S11,131,Inspeccioné el área antes de autorizar: combustibles retirados o cubiertos con mantas ignífugas en un radio de 11 m y aberturas al piso cubiertas,Foto,Al trabajar en caliente,No
+CAL-S-02,Todas (base),Supervisor,S11,131,Hay extintor operativo al alcance y vigía de fuego dedicado durante el trabajo y al menos 30 minutos después,,Al trabajar en caliente,No
+CAL-S-03,Todas (base),Supervisor,S11,131,Hay ventilación o extracción de humos adecuada y el permiso de trabajo en caliente está visible en el lugar,,Al trabajar en caliente,No
+CON-S-01,Todas (base),Supervisor,S11,132,"Se midió la atmósfera antes del ingreso y se monitorea durante el trabajo con detector calibrado: O₂ entre 19.5 % y 23.5 %, LEL menor a 10 %, CO y H₂S bajo sus límites",Foto,Al ingresar a espacio confinado,No
+CON-S-02,Todas (base),Supervisor,S11,132,"Hay vigía permanente en la entrada, comunicación con los ingresantes, ventilación forzada y equipo de rescate (trípode y arnés con anillo dorsal)",,Al ingresar a espacio confinado,No
+CON-S-03,Todas (base),Supervisor,S7,132 y 135,"Las energías y fluidos que llegan al espacio confinado están bloqueados y aislados (bloqueo y tarjeta, bridas ciegas o desconexión)",,Al ingresar a espacio confinado,No
+EXC-S-01,Todas (base),Supervisor,S11,133,La excavación tiene talud o sostenimiento adecuado al tipo de suelo y fue inspeccionada hoy antes del ingreso,Foto,Al excavar,No
+EXC-S-02,Todas (base),Supervisor,S11,133,El material excavado está a una distancia del borde de al menos la mitad de la profundidad (igual o mayor a la profundidad si el suelo es deleznable),,Al excavar,No
+EXC-S-03,Todas (base),Supervisor,S11,133,"Se identificaron interferencias enterradas (cables y tuberías) antes de excavar, y hay accesos de salida y barreras en el borde",,Al excavar,No
+IZA-S-01,Todas (base),Supervisor,S11,143,"El equipo de izaje y sus accesorios (eslingas, grilletes, ganchos con pestillo) tienen la inspección del día y la cinta de color del periodo",Foto,Al izar cargas,No
+IZA-S-02,Todas (base),Supervisor,S11,130,"La maniobra tiene plan de izaje con el peso de la carga dentro de la tabla de carga del equipo, y operador y rigger autorizados",Dato: Peso de la carga en kg (número),Al izar cargas,No
+IZA-S-03,Todas (base),Supervisor,S11,130,"La zona de exclusión bajo la carga está delimitada, hay cuerdas guía instaladas y nadie se ubica bajo la carga suspendida",,Al izar cargas,No
+ELE-S-01,Todas (base),Supervisor,S7,135,"Antes de intervenir se cumplió la secuencia: corte, bloqueo y tarjeta, verificación de ausencia de tensión con detector probado y puesta a tierra temporal",Foto,Al intervenir energía eléctrica,No
+ELE-S-02,Todas (base),Supervisor,S11,135,"Solo personal electricista autorizado interviene, con EPP dieléctrico y contra arco según el nivel de tensión",,Al intervenir energía eléctrica,No
+VEH-S-01,Todas (base),Supervisor,S9,38.9,Tengo licencia de conducir y licencia interna vigentes e hice la inspección pre-uso del vehículo,,Al conducir,No
+VEH-S-02,Todas (base),Supervisor,S9,38.9,Descansé lo suficiente (6 horas o más de sueño) y no siento somnolencia para conducir,,Al conducir,No
+B-T-01,Todas (base),Colaborador,T10,44.h,Me presento sin haber consumido alcohol ni drogas y acepto el control de alcohol y drogas si se me solicita,,Diaria,No
+B-T-02,Todas (base),Colaborador,T12,44.l,"Me siento bien para trabajar en altura geográfica: sin síntomas de mal de altura (dolor de cabeza intenso, náuseas, falta de aire) ni enfermedad que deba declarar",,Diaria,No
+B-T-03,Todas (base),Colaborador,T12,44.l,Mi examen médico ocupacional (EMO) está vigente y declaré cualquier condición médica o medicación que pueda agravarse con la altura,,Mensual,No
+B-T-04,Todas (base),Colaborador,T1,44.a,"Mi puesto está ordenado y limpio: pasadizo libre, cables recogidos, materiales en su lugar y residuos en el contenedor correcto",,Diaria,No
+B-T-05,Todas (base),Colaborador,T2,44.b,"Conozco y aplico el PETS o estándar de la tarea que haré hoy; si es una tarea no rutinaria, participé en el ATS",,Al salir a campo,Sí
+B-T-06,Todas (base),Colaborador,T8,44.c,"Uso mi EPP completo y en buen estado durante toda la tarea, y corrijo o aviso si veo a un compañero en riesgo",,Al salir a campo,No
+B-T-07,Todas (base),Colaborador,T8,44.c y 108,Me aplico bloqueador solar FPS 30 o más y uso ropa adecuada para frío y radiación UV,,Al salir a campo,Sí
+B-T-08,Todas (base),Colaborador,T3,44.d,Opero este equipo con autorización (licencia interna) vigente,Dato: N.º de autorización,Al operar,No
+B-T-09,Todas (base),Colaborador,T3,44.d,"No manipulo máquinas, válvulas, tuberías, tableros ni conductores eléctricos para los que no estoy capacitado y autorizado",,Al intervenir,Sí
+B-T-10,Todas (base),Colaborador,T4,44.e,"Reporte de incidente, incidente peligroso, accidente o acto/condición subestándar",Formulario: Reporte,Cuando ocurra,No
+B-T-11,Todas (base),Colaborador,T9,44.f,Conozco el IPERC de línea base de mi área y los controles de los riesgos de mi puesto (participé en su elaboración o difusión),,Mensual,No
+B-T-12,Todas (base),Colaborador,T5,44.g,"Inspeccioné mis herramientas y equipos antes de usarlos: sin daños, con guardas, con la cinta de inspección del trimestre y para el uso que les corresponde",,Al usar,Sí
+B-T-13,Todas (base),Colaborador,T11,44.i,Cumplo las instrucciones de mi supervisor y el reglamento interno de SSO: no hago tareas no asignadas ni retiro dispositivos de seguridad,,Semanal,No
+B-T-14,Todas (base),Colaborador,T7,44.j,Asistí a la capacitación programada de hoy,,Según programa,Sí
+B-T-15,Todas (base),Colaborador,T6,44.k y 95,"Llené mi IPERC continuo al inicio de la tarea, identificando peligros y aplicando los controles antes de empezar",Formulario: IPERC continuo,Al salir a campo,No
+B-T-16,Todas (base),Colaborador,T6,44.k,"Si cambian las condiciones o ingreso a un área de alto riesgo, me detengo, reevalúo y actualizo mi IPERC continuo",,Al salir a campo,No
+AR-T-01,Todas (base),Colaborador,T6,44.k y 130,Leí y firmé el PETAR antes de iniciar el trabajo de alto riesgo y los controles indicados están implementados,,Al realizar trabajo de alto riesgo,No
+AR-T-02,Todas (base),Colaborador,T8,44.c,"Conozco la señal de alarma, la ruta de escape y el plan de rescate de este trabajo de alto riesgo",,Al realizar trabajo de alto riesgo,No
+ALT-T-01,Todas (base),Colaborador,T5,134,"Inspeccioné mi arnés y línea de anclaje antes de usarlos: costuras y hebillas sin daño, absorbedor sin activar y ganchos con doble seguro",,Al trabajar en altura,No
+ALT-T-02,Todas (base),Colaborador,T8,134,"Me mantengo 100 % anclado a un punto resistente, de preferencia sobre mi cabeza, al trabajar a 1.80 m o más",,Al trabajar en altura,No
+ALT-T-03,Todas (base),Colaborador,T12,134 y 44.l,Tengo certificado médico vigente de aptitud para trabajo en altura,,Al trabajar en altura,No
+CAL-T-01,Todas (base),Colaborador,T5,131,"Uso EPP de soldador (careta con filtro adecuado, casaca y guantes de cuero, escarpines) y el equipo de oxicorte tiene válvulas antirretorno y mangueras sin daños",,Al trabajar en caliente,No
+CAL-T-02,Todas (base),Colaborador,T8,131,"Antes de iniciar tengo extintor al alcance, el área libre de combustibles y el vigía de fuego en su puesto",,Al trabajar en caliente,No
+CON-T-01,Todas (base),Colaborador,T6,132,"Antes de ingresar verifiqué la medición de gases, el permiso visible en la entrada y que el vigía está en su puesto",,Al ingresar a espacio confinado,No
+CON-T-02,Todas (base),Colaborador,T8,132,"Ingreso con arnés de rescate y detector de gases personal encendido, y salgo de inmediato si suena la alarma",,Al ingresar a espacio confinado,No
+EXC-T-01,Todas (base),Colaborador,T6,133,"Antes de ingresar a la excavación verifiqué el talud o sostenimiento, la distancia del material al borde y la vía de salida",,Al excavar,No
+IZA-T-01,Todas (base),Colaborador,T8,44.c,Nunca me ubico bajo la carga suspendida ni en la línea de fuego; guío la carga solo con cuerdas,,Al izar cargas,No
+IZA-T-02,Todas (base),Colaborador,T3,44.d,"Soy rigger u operador autorizado para esta maniobra; si no lo soy, apoyo fuera de la zona de exclusión",,Al izar cargas,Sí
+ELE-T-01,Todas (base),Colaborador,T3,44.d y 135,Coloqué mi candado y tarjeta personal y verifiqué ausencia de tensión antes de tocar el circuito,,Al intervenir energía eléctrica,No
+ELE-T-02,Todas (base),Colaborador,T5,135,"Uso guantes dieléctricos de la clase adecuada e inspeccionados, y herramientas aisladas",,Al intervenir energía eléctrica,No
+VEH-T-01,Todas (base),Colaborador,T3,44.d,Tengo licencia de conducir y licencia interna vigentes para este vehículo,,Al conducir,No
+VEH-T-02,Todas (base),Colaborador,T5,44.g,"Hice la inspección pre-uso del vehículo: frenos, luces, llantas, cinturones, alarma de retroceso, extintor, botiquín, conos y tacos",,Al conducir,No
+VEH-T-03,Todas (base),Colaborador,T8,44.c,Descansé lo suficiente (6 horas o más de sueño) y no siento somnolencia para conducir,,Al conducir,No
+VEH-T-04,Todas (base),Colaborador,T2,44.b,"Respeto los límites de velocidad, uso cinturón y luces encendidas, no uso el celular y cedo el paso a los equipos pesados",,Al conducir,No
+OF-S-01,Todas las oficinas,Supervisor,S1,38.2 y 210,"Oficinas en orden: escritorios sin acumulación, archivos estables, cables canalizados sin riesgo de tropiezo y tomacorrientes sin sobrecarga",Foto,Diaria,No
+OF-S-02,Todas las oficinas,Supervisor,S2,113 y 114,"Evalué la ergonomía de los puestos: silla regulable, pantalla a la altura de los ojos y pausas activas realizadas",,Mensual,No
+OF-S-03,Todas las oficinas,Supervisor,S6,38.10,Se realizó o está programado el simulacro del periodo y el personal conoce su rol en la brigada,,Mensual,Sí
+OF-S-04,Todas las oficinas,Supervisor,S1,212,No se consumen ni guardan alimentos en áreas con sustancias tóxicas y el comedor o kitchenette está limpio,,Semanal,No
+OF-T-01,Todas las oficinas,Colaborador,T8,44.c y 113,"Mi puesto es ergonómico: silla regulada, pantalla a la altura de los ojos y a un brazo de distancia, y hago pausas activas",,Diaria,No
+OF-T-02,Todas las oficinas,Colaborador,T1,44.a,"En mi zona no hay cables dañados, enchufes sobrecargados ni calefactores encendidos sin supervisión",,Semanal,No
+OF-T-03,Todas las oficinas,Colaborador,T11,44.i,"Conozco la ruta de evacuación, el punto de reunión y dónde están el extintor y el botiquín más cercanos",,Mensual,No
+GEO-S-01,GEO,Supervisor,S3,38.4,"El personal que ingresa a interior mina porta autorrescatador, lámpara cargada y ropa con cinta reflectiva, y se registró en el control de ingreso",,Al salir a campo,No
+GEO-T-01,GEO,Colaborador,T6,44.k,"Antes de mapear o muestrear en la labor verifiqué que esté ventilada, desatada y sostenida; no ingreso a labores abandonadas ni sin ventilación",,Al salir a campo,No
+GEO-T-02,GEO,Colaborador,T8,44.c y 90,"Porto autorrescatador, lámpara, ropa reflectiva y detector de gases si aplica, y comunico mi ubicación al supervisor",,Al salir a campo,No
+MA-T-01,MA,Colaborador,T6,44.k y 94,"En monitoreos en cuerpos de agua o relaveras uso chaleco salvavidas, trabajo en pareja y me alejo de bordes inestables",,Al salir a campo,No
+MA-T-02,MA,Colaborador,T5,44.g y 159,"Manipulo preservantes y reactivos de muestreo con guantes de nitrilo y lentes, con la HDS a la mano",,Al manipular,No
+GS-T-01,GS,Colaborador,T8,44.c,"En salidas a comunidades viajo en vehículo autorizado con conductor con licencia interna, y comuniqué la ruta y la hora de retorno",,Al salir a campo,No
+TM-S-01,TALLER-MANT,Supervisor,S1,143 y 210,"Inspección semanal del taller registrada: orden, pisos sin aceite, áreas demarcadas y herramientas en su tablero",Foto,Semanal,No
+TM-S-02,TALLER-MANT,Supervisor,S7,38.7,"Esmeriles, tornos, taladros y prensas tienen guardas, parada de emergencia operativa y demarcación de seguridad",,Diaria,No
+TM-S-03,TALLER-MANT,Supervisor,S6,143,"Instalaciones eléctricas del taller inspeccionadas: tableros cerrados y rotulados, con interruptor diferencial y puesta a tierra",,Mensual,No
+TM-T-01,TALLER-MANT,Colaborador,T5,44.g y 143,Mis herramientas manuales y eléctricas tienen la cinta de inspección trimestral y están en buen estado,,Al usar,No
+TM-MH-S-01,TALLER-MANT – MAQ-HERR,Supervisor,S7,38.7,"Las máquinas herramienta tienen guardas, la parada de emergencia fue probada y la luz entre piedra y apoyo del esmeril es de 3 mm o menos",Foto,Diaria,No
+TM-MH-T-01,TALLER-MANT – MAQ-HERR,Colaborador,T5,44.g,"Opero torno, fresadora o taladro sin guantes cerca de partes rotativas, sin ropa suelta ni joyas, con la guarda y los lentes puestos",,Al operar,No
+TM-SO-S-01,TALLER-MANT – SOLDADURA,Supervisor,S1,131 y 143,Los cilindros de gases comprimidos están asegurados en posición vertical con cadena y con capuchón si no están en uso; el oxígeno está separado de los combustibles,Foto,Diaria,No
+TM-SO-T-01,TALLER-MANT – SOLDADURA,Colaborador,T5,131,"La cabina tiene cortina y extracción de humos funcionando, y la máquina de soldar tiene cables, pinza y conexión a tierra sin daños",,Al trabajar en caliente,No
+TM-LL-S-01,TALLER-MANT – LAVADO-LUB,Supervisor,S1,210 y 211,"Hay bandejas y kit antiderrame completo, y los residuos oleosos están en contenedor rotulado de residuos peligrosos",Foto,Diaria,No
+TM-LL-T-01,TALLER-MANT – LAVADO-LUB,Colaborador,T5,44.g y 159,"Manipulo aceites, solventes y desengrasantes con guantes de nitrilo y lentes o careta, con la HDS disponible",,Al manipular,No
+AC-S-01,ALM-CEN,Supervisor,S1,143 y 210,"Inspección semanal del almacén registrada: pasillos demarcados y libres, apilamiento estable y cargas pesadas en los niveles bajos",Foto,Semanal,No
+AC-T-01,ALM-CEN,Colaborador,T5,44.g y 114,"La carga manual no supera el límite de la RM 375-2008-TR (25 kg varones, 15 kg mujeres); para más peso uso ayuda mecánica o pido apoyo",,Al manipular,No
+AC-RD-S-01,ALM-CEN – RECEP-DESP,Supervisor,S8,38.1,"La zona de maniobra está demarcada con peatones separados, y el montacargas tiene alarma de retroceso, circulina y pre-uso del día",,Diaria,No
+AC-RD-T-01,ALM-CEN – RECEP-DESP,Colaborador,T3,44.d,Opero el montacargas con autorización vigente,Dato: N.º de autorización del montacargas,Al operar,No
+AC-RD-T-02,ALM-CEN – RECEP-DESP,Colaborador,T5,44.g,"Opero el montacargas con cinturón, horquillas bajas al circular, carga dentro de la capacidad nominal y a la velocidad máxima del almacén",,Al operar,No
+AC-ES-S-01,ALM-CEN – ESTANTERIAS,Supervisor,S1,210,"Las estanterías están ancladas, con capacidad de carga rotulada, sin deformaciones y sin materiales que sobresalgan",Foto,Semanal,No
+AC-ES-T-01,ALM-CEN – ESTANTERIAS,Colaborador,T8,44.c,Uso escalera tipo plataforma inspeccionada para los niveles altos; no trepo las estanterías,,Al manipular,No
+AC-MP-S-01,ALM-CEN – MAT-PELIG,Supervisor,S2,143 y 159,"Inspección semanal de materiales peligrosos: segregación por compatibilidad, rotulado SGA y rombo NFPA, HDS visibles, bandeja antiderrame, y ducha y lavaojos operativos",Foto,Semanal,No
+AC-MP-T-01,ALM-CEN – MAT-PELIG,Colaborador,T5,44.g y 159,Antes de manipular leí la HDS y uso el EPP que indica; mantengo los envases cerrados y rotulados,,Al manipular,No
+SV-S-01,TI-SERV,Supervisor,S6,143,"La sala de servidores tiene extintor de CO₂ vigente, temperatura controlada y acceso restringido",,Mensual,No
+SV-T-01,TI-SERV,Colaborador,T3,44.d,Intervengo tableros o UPS solo si estoy autorizado y con el equipo desenergizado y bloqueado,,Al intervenir,Sí
+MM-T-01,MA-MUEST,Colaborador,T5,44.g y 159,"Las muestras y preservantes están rotulados y almacenados según compatibilidad, con la HDS a la vista",,Al manipular,No
+GT-S-01,GEO-TEST,Supervisor,S1,210,"El almacén de testigos está ordenado, con racks estables y pasillos libres",Foto,Semanal,No
+GT-T-01,GEO-TEST,Colaborador,T5,44.g y 114,Apilo las cajas de testigos a la altura máxima del estándar y las muevo entre dos personas o con ayuda mecánica,,Al manipular,No

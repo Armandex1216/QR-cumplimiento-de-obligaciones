@@ -130,6 +130,47 @@ describe('Checklist por capas y frecuencias', () => {
   });
 });
 
+describe('Trabajos de alto riesgo y matriz v2', () => {
+  const ar: Item[] = [
+    mk({ codigo: 'AR-S-01', obligacion_codigo: 'S11', frecuencia: 'Al realizar trabajo de alto riesgo' }),
+    mk({ codigo: 'ALT-S-01', obligacion_codigo: 'S11', frecuencia: 'Al trabajar en altura' }),
+    mk({ codigo: 'CON-S-01', obligacion_codigo: 'S11', frecuencia: 'Al ingresar a espacio confinado' }),
+    mk({ codigo: 'VEH-S-01', obligacion_codigo: 'S9', frecuencia: 'Al conducir' }),
+    mk({ codigo: 'B-S-08', obligacion_codigo: 'S8', frecuencia: 'Al salir a campo' }),
+  ];
+  const cod = (act: Parameters<typeof armarChecklist>[0]['actividades']) =>
+    armarChecklist(ctx({ items: ar, area: taller, actividades: act })).flatMap((g) => g.items.map((i) => i.codigo));
+
+  it('sin actividades no aparece nada de alto riesgo ni conducción', () => {
+    expect(cod([])).toEqual([]);
+  });
+  it('trabajo en altura: PETAR general + ítems de altura, y cuenta como salir a campo', () => {
+    expect(cod(['altura'])).toEqual(['B-S-08', 'ALT-S-01', 'AR-S-01']);
+  });
+  it('conducir activa solo lo de conducción y salir a campo', () => {
+    expect(cod(['conducir'])).toEqual(['B-S-08', 'VEH-S-01']);
+  });
+  it('obligaciones ordenadas como el reglamento: 38.1 (S8) antes que 38.9 (S9) y 38.13 (S11)', () => {
+    const g = armarChecklist(ctx({ items: ar, area: taller, actividades: ['altura', 'conducir', 'confinado'] }));
+    expect(g.map((x) => x.obligacion)).toEqual(['S8', 'S9', 'S11']);
+  });
+  it('la matriz v2 del repositorio se importa sin errores', async () => {
+    const { readFileSync } = await import('node:fs');
+    const areas: Area[] = ['TI', 'GEO', 'MA', 'GS', 'TALLER-MANT', 'ALM-CEN', 'TI-SERV', 'MA-MUEST', 'GEO-TEST'].map((c) => ({
+      id: c, codigo: c, nombre: c, tipo: 'oficina', oculta_s7_t3: true, gps_requerido: false,
+    }));
+    const zs: Zona[] = [['TALLER-MANT', 'MAQ-HERR'], ['TALLER-MANT', 'SOLDADURA'], ['TALLER-MANT', 'LAVADO-LUB'],
+      ['ALM-CEN', 'RECEP-DESP'], ['ALM-CEN', 'ESTANTERIAS'], ['ALM-CEN', 'MAT-PELIG']].map(([a, c]) => ({ id: `${a}/${c}`, area_id: a, codigo: c, nombre: c }));
+    const { filas, errores: e1 } = leerMatrizCSV(readFileSync(new URL('../../../matriz/matriz_ds024_v2.csv', import.meta.url), 'utf8'));
+    const { items: it, errores: e2 } = filasAItems(filas, areas, zs);
+    expect([...e1, ...e2]).toEqual([]);
+    expect(it.length).toBeGreaterThan(100);
+    // Un solo formulario de charla (S4) y uno de IPERC (T6): la app los dibuja como formularios especiales
+    expect(it.filter((i) => i.obligacion_codigo === 'S4' && i.evidencia_tipo === 'Formulario')).toHaveLength(1);
+    expect(it.filter((i) => i.obligacion_codigo === 'T6' && i.evidencia_tipo === 'Formulario')).toHaveLength(1);
+  });
+});
+
 describe('Validaciones', () => {
   const vacia = { comentario: '', accion_inmediata: '', dato: '', fotos: 0 };
   it('un ❌ sin comentario ni foto no se puede guardar', () => {
