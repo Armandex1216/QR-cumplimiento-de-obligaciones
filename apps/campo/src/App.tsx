@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ACTIVIDADES, leerQR, type Actividad, type CodigoQR, type GrupoObligacion, type RolApp } from '@ds024/core';
 import { db, leerKV, leerPaquete, type Paquete, type RegistroLocal, type Sesion } from './db';
 import { identificar, ErrorIdentidad } from './identidad';
+import { llamar, ErrorApi } from './api';
 import { actualizarPaquete, sincronizar } from './sync';
 import { SYNC_TAG } from './config';
 import { Barra } from './componentes/Barra';
@@ -32,6 +33,7 @@ function validarQR(paquete: Paquete, qr: CodigoQR): string | null {
 type Paso =
   | { p: 'inicio' }
   | { p: 'preparar' }
+  | { p: 'registro' }
   | { p: 'escanear'; destino: 'checklist' | 'reporte' }
   | { p: 'rol'; qr: CodigoQR; destino: 'checklist' | 'reporte' }
   | { p: 'pin'; qr: CodigoQR; rol: RolApp; destino: 'checklist' | 'reporte' }
@@ -117,6 +119,19 @@ export function App() {
             volverInicio();
           }}
           onVolver={volverInicio}
+          onRegistro={() => setPaso({ p: 'registro' })}
+        />
+      );
+      break;
+    case 'registro':
+      contenido = (
+        <Registro
+          onListo={async () => {
+            setPaquete(await leerPaquete());
+            volverInicio();
+          }}
+          onVolver={volverInicio}
+          onIngresar={() => setPaso({ p: 'preparar' })}
         />
       );
       break;
@@ -210,10 +225,15 @@ function Inicio({ paquete, ir, qrPendiente, errorQR }: { paquete?: Paquete; ir: 
           </Aviso>
         )}
         <Aviso>
-          Antes de usar la app sin internet, este celular necesita descargar la matriz y el padrón. Ingresa una vez con tu DNI y PIN
-          teniendo conexión.
+          La primera vez regístrate con tu DNI y crea tu PIN de 4 dígitos (necesitas conexión). Después ingresas con ese DNI y PIN,
+          también sin internet.
         </Aviso>
-        <Boton onClick={() => ir({ p: 'preparar' })}>Preparar este celular</Boton>
+        <div className="grid gap-3">
+          <Boton onClick={() => ir({ p: 'registro' })}>📝 Registrarme (primera vez)</Boton>
+          <Boton variante="secundario" onClick={() => ir({ p: 'preparar' })}>
+            Ya estoy registrado: ingresar
+          </Boton>
+        </div>
       </Pantalla>
     );
   }
@@ -234,6 +254,9 @@ function Inicio({ paquete, ir, qrPendiente, errorQR }: { paquete?: Paquete; ir: 
         <Boton variante="neutro" onClick={() => ir({ p: 'preparar' })}>
           Agregar otra persona a este celular
         </Boton>
+        <Boton variante="neutro" onClick={() => ir({ p: 'registro' })}>
+          Registrar a una persona nueva
+        </Boton>
       </div>
       {paquete.items.length === 0 && <Aviso tipo="alerta">La matriz descargada no tiene ítems todavía.</Aviso>}
       <a href="monitoreo.html" className="mt-6 block text-center text-base font-bold text-oro3 underline">
@@ -243,7 +266,7 @@ function Inicio({ paquete, ir, qrPendiente, errorQR }: { paquete?: Paquete; ir: 
   );
 }
 
-function Preparar({ onListo, onVolver }: { onListo: () => void; onVolver: () => void }) {
+function Preparar({ onListo, onVolver, onRegistro }: { onListo: () => void; onVolver: () => void; onRegistro: () => void }) {
   const [dni, setDni] = useState('');
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -275,6 +298,107 @@ function Preparar({ onListo, onVolver }: { onListo: () => void; onVolver: () => 
       <Boton className="mt-4" onClick={entrar} disabled={ocupado || pin.length !== 4 || !dni}>
         {ocupado ? 'Validando…' : 'Ingresar y descargar'}
       </Boton>
+      <button onClick={onRegistro} className="mt-5 block w-full text-center text-base font-bold text-oro3 underline">
+        ¿Primera vez? Regístrate aquí
+      </button>
+    </Pantalla>
+  );
+}
+
+function Registro({ onListo, onVolver, onIngresar }: { onListo: () => void; onVolver: () => void; onIngresar: () => void }) {
+  const [areas, setAreas] = useState<{ codigo: string; nombre: string }[] | null>(null);
+  const [dni, setDni] = useState('');
+  const [nombre, setNombre] = useState('');
+  const [area, setArea] = useState('');
+  const [rol, setRol] = useState<'supervisor' | 'colaborador' | ''>('');
+  const [pin, setPin] = useState('');
+  const [pin2, setPin2] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [yaExiste, setYaExiste] = useState(false);
+
+  useEffect(() => {
+    llamar<{ areas: { codigo: string; nombre: string }[] }>('ds024-campo-registro', { accion: 'areas' })
+      .then((r) => setAreas(r.areas))
+      .catch(() => setError('Sin conexión: para registrarte necesitas internet.'));
+  }, []);
+
+  const pinNoCoincide = pin2.length === 4 && pin !== pin2;
+  const listo = /^\d{8}$/.test(dni) && nombre.trim().includes(' ') && area && rol && pin.length === 4 && pin === pin2;
+
+  const registrar = async () => {
+    setOcupado(true);
+    setError(null);
+    setYaExiste(false);
+    try {
+      await llamar('ds024-campo-registro', { accion: 'registrar', dni, nombre, area, rol, pin });
+      // Registrado: ingresa de inmediato (guarda su PIN en el celular y descarga la matriz)
+      await identificar(dni, pin);
+      if (!(await leerPaquete())) await actualizarPaquete(true);
+      onListo();
+    } catch (e) {
+      if (e instanceof ErrorApi && e.status === 409) setYaExiste(true);
+      setError(e instanceof ErrorApi || e instanceof ErrorIdentidad ? e.message : 'No se pudo registrar. Revisa la conexión.');
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  return (
+    <Pantalla titulo="Registrarme" sub="Solo la primera vez · necesitas conexión" volver={onVolver}>
+      <Etiqueta>DNI (8 dígitos)</Etiqueta>
+      <input inputMode="numeric" autoComplete="username" maxLength={8} value={dni} onChange={(e) => setDni(e.target.value.replace(/\D/g, '').slice(0, 8))} />
+      <Etiqueta>Nombres y apellidos</Etiqueta>
+      <input autoComplete="name" value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={80} />
+      <Etiqueta>Área donde trabajas</Etiqueta>
+      <select value={area} onChange={(e) => setArea(e.target.value)} disabled={!areas}>
+        <option value="">{areas ? 'Elige tu área…' : 'Cargando áreas…'}</option>
+        {areas?.map((a) => (
+          <option key={a.codigo} value={a.codigo}>
+            {a.nombre}
+          </option>
+        ))}
+      </select>
+      <Etiqueta>Tu rol</Etiqueta>
+      <div className="grid grid-cols-2 gap-3">
+        <Boton variante={rol === 'supervisor' ? 'primario' : 'neutro'} onClick={() => setRol('supervisor')}>
+          Supervisor
+        </Boton>
+        <Boton variante={rol === 'colaborador' ? 'primario' : 'neutro'} onClick={() => setRol('colaborador')}>
+          Colaborador
+        </Boton>
+      </div>
+      <Etiqueta>Crea tu PIN (4 dígitos)</Etiqueta>
+      <input
+        type="password"
+        inputMode="numeric"
+        autoComplete="new-password"
+        maxLength={4}
+        value={pin}
+        onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+        className="tracking-[0.6em] text-2xl"
+      />
+      <Etiqueta>Repite tu PIN</Etiqueta>
+      <input
+        type="password"
+        inputMode="numeric"
+        autoComplete="new-password"
+        maxLength={4}
+        value={pin2}
+        onChange={(e) => setPin2(e.target.value.replace(/\D/g, '').slice(0, 4))}
+        className="tracking-[0.6em] text-2xl"
+      />
+      {pinNoCoincide && <Aviso tipo="error">Los PIN no coinciden.</Aviso>}
+      {error && <Aviso tipo="error">{error}</Aviso>}
+      {yaExiste && (
+        <Boton variante="secundario" className="mt-2" onClick={onIngresar}>
+          Ir a ingresar con mi PIN
+        </Boton>
+      )}
+      <Boton className="mt-4" onClick={registrar} disabled={ocupado || !listo}>
+        {ocupado ? 'Registrando…' : 'Registrarme e ingresar'}
+      </Boton>
+      <p className="mt-3 text-sm font-semibold text-mut">Guarda bien tu PIN: lo usarás cada vez que llenes un checklist.</p>
     </Pantalla>
   );
 }

@@ -16,7 +16,7 @@ Cada área tiene un código QR. La persona lo escanea con la app, elige su rol, 
 | `apps/campo` | PWA de campo (React + Vite + TypeScript + Tailwind + vite-plugin-pwa/Workbox + Dexie + html5-qrcode) |
 | `packages/core` | Lógica compartida: lectura de QR, capas y frecuencias del checklist, importador/exportador CSV, validaciones, hashes de PIN y fotos. Con pruebas (Vitest). |
 | `supabase/migrations` | Esquema completo, RLS, buckets y catálogos como migraciones versionadas |
-| `supabase/functions` | Edge Functions: `ds024-campo-login`, `ds024-paquete-offline`, `ds024-sync-registro` |
+| `supabase/functions` | Edge Functions: `ds024-campo-registro` (autoregistro con DNI y PIN), `ds024-campo-login`, `ds024-paquete-offline`, `ds024-sync-registro` |
 | `supabase/seed/demo.sql` | **Datos de prueba** (padrón y matriz mínimos). No es una migración: no aplicar en producción. |
 | `scripts` | `csv-a-seed.ts` (CSV de la matriz → migración), `hash-pin.mjs` (hash de PIN para el padrón) |
 
@@ -73,6 +73,7 @@ Con la CLI de Supabase:
 ```bash
 supabase link --project-ref <project-ref>
 supabase db push                      # aplica supabase/migrations en orden
+supabase functions deploy ds024-campo-registro --no-verify-jwt
 supabase functions deploy ds024-campo-login --no-verify-jwt
 supabase functions deploy ds024-paquete-offline --no-verify-jwt
 supabase functions deploy ds024-sync-registro --no-verify-jwt
