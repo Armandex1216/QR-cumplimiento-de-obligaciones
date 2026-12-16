@@ -15,7 +15,7 @@ import {
   type PeligroAgregado,
   type Sesion,
 } from './api';
-import { exportarIperc, exportarTabla } from './exportar';
+import { exportarIperc, exportarLineaBase, exportarTabla } from './exportar';
 import { Chip, Franja, Hero, Kpi, Panel, Tabla, Vacio } from './Monitoreo';
 
 type Pestana = 'resumen' | 'personas' | 'desviaciones' | 'registros' | 'peligros';
@@ -527,14 +527,25 @@ function Peligros({ sesion, onError }: { sesion: Sesion; onError: (e: unknown) =
     const desde = new Date(Date.now() - dias * 86_400_000 - 5 * 3_600_000).toISOString().slice(0, 10);
     peligrosV3(sesion, desde).then(setLista).catch(onError);
   }, [dias, sesion, onError]);
-  const exportar = () =>
-    lista &&
-    exportarTabla(
-      `peligros_para_IPERC_linea_base.xlsx`,
-      'Peligros reportados',
-      ['ÁREA', 'ACTIVIDAD / TAREA', 'PELIGRO', 'RIESGO(S)', 'NIVEL MÁS ALTO (1-25)', 'CLASE', 'CONTROLES APLICADOS', 'VECES REPORTADO', 'PERSONAS', 'ÚLTIMA VEZ', 'FUENTE'],
-      lista.map((p) => [p.area, p.actividades, p.peligro, p.riesgos, p.peor_nivel, claseRiesgo(p.peor_nivel), p.controles, p.veces, p.personas, p.ultima, p.fuentes.map((f) => (f === 'IP' ? 'IP supervisión' : 'IPERC continuo')).join(', ')]),
+  const exportar = () => {
+    if (!lista) return;
+    const hoy = new Date(Date.now() - 5 * 3_600_000).toISOString().slice(0, 10);
+    const desde = new Date(Date.now() - dias * 86_400_000 - 5 * 3_600_000).toISOString().slice(0, 10);
+    return exportarLineaBase(
+      lista.map((p) => ({
+        area: p.area,
+        actividad: p.actividades,
+        peligro: p.peligro,
+        riesgos: p.riesgos,
+        nivel: p.peor_nivel,
+        controles: p.controles,
+        residual: p.residual,
+        veces: p.veces,
+        fuente: p.fuentes.map((f) => (f === 'IP' ? 'IP supervisión' : 'IPERC continuo')).join(', '),
+      })),
+      { desde, hasta: hoy },
     );
+  };
   return (
     <Panel titulo="Peligros reportados en campo" sub="Del módulo IP (supervisión) y de los IPERC continuos (trabajadores), agrupados por área: insumo para actualizar el IPERC de línea base">
       <div className="mb-3 flex flex-wrap gap-2">
@@ -544,7 +555,7 @@ function Peligros({ sesion, onError }: { sesion: Sesion; onError: (e: unknown) =
           </Chip>
         ))}
         <button onClick={exportar} disabled={!lista?.length} className="ml-auto rounded-xl border-2 border-linea bg-white px-3 py-2 text-sm font-bold disabled:opacity-40">
-          ⬇ Excel para línea base
+          ⬇ Excel formato IPERC línea base
         </button>
       </div>
       {!lista ? (

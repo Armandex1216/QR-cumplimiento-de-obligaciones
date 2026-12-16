@@ -238,6 +238,7 @@ export interface PeligroAgregado {
   controles: string | null;
   actividades: string | null;
   peor_nivel: number | null;
+  residual: number | null;
   veces: number;
   personas: number;
   ultima: string;
