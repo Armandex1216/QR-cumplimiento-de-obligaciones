@@ -22,7 +22,11 @@ export default defineConfig({
       filename: 'sw.ts',
       registerType: 'autoUpdate',
       injectRegister: false,
-      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}'] },
+      injectManifest: {
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}'],
+        // Monitoreo (panel, siempre en línea) no se guarda en caché: así cada cambio se ve al recargar
+        globIgnores: ['**/monitoreo.html', '**/assets/monitoreo-*.js'],
+      },
       manifest: {
         name: 'Cumplimiento DS 024 (QR)',
         short_name: 'DS 024 QR',
